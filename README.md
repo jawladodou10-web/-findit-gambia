@@ -15,9 +15,13 @@ This is a substantial working foundation, **not a claim that the marketplace is 
 - HttpOnly, Secure, SameSite=Lax session cookie
 - Server-enforced role checks for customer, supplier and admin routes
 
-## GitHub upload
+## GitHub source control and automated deployment
 
-For iPhone upload steps, see `GITHUB_UPLOAD_GUIDE.txt`. Uploading the ZIP to GitHub stores the source archive; it does not unpack, configure, or deploy the application.
+GitHub is used to store and version the source code. This is a full-stack Cloudflare Workers + D1 application; GitHub Pages cannot run its API or database. The `public` folder is served by the Cloudflare Worker through the static-assets binding.
+
+For repository upload and deployment setup, see `GITHUB_SETUP_GUIDE.md`. A GitHub Actions workflow is included at `.github/workflows/deploy-cloudflare.yml`. It deploys on pushes to `main` after the Cloudflare account, D1 database ID, and GitHub Actions secrets are configured. Required repository secrets are `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+The workflow is a deployment mechanism, not a substitute for configuring Cloudflare resources or completing the production launch checklist. Do not upload credentials to the repository.
 
 ## Local development
 
@@ -73,3 +77,8 @@ Admin: `GET /api/admin/overview`, `GET /api/admin/payments`, `PATCH /api/admin/p
 ## Commercial logic
 
 All supplier tiers have the same core ability to manage their own storefront and products. Plan entitlements change product limits and promotional visibility. Search ranking is a disclosed sponsored/plan-based signal, not a guarantee of sales. Pop-ups are only eligible for plans that include them and should be frequency-capped and clearly labelled as sponsored. Administrators retain moderation and platform governance authority; they do not need to manage suppliers' daily product edits.
+
+
+## Launch readiness register
+
+See `docs/LAUNCH_READINESS.md` for a clear list of included components, deployment prerequisites, and functionality that remains unimplemented or requires production testing.
