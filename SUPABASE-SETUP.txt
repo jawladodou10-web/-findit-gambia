@@ -1,57 +1,22 @@
-FINDIT GAMBIA — SUPABASE CONFIGURATION & SCHEMA NOTES
+SUPABASE CONNECTION — FINDIT GAMBIA
 
-CONNECTION DETAILS (CONFIGURED IN app.js)
-- Project URL: https://oxlbtmmthdctmjqkjdom.supabase.co
-- Public Publishable Key: sb_publishable_tysmtvVQ2Mp5UUKAXMSwXQ_9qlvTmsu
-- Client Library: @supabase/supabase-js@2 (loaded in index.html)
+This package is already configured with the existing project: findit-gambia.
+Project URL: https://oxlbtmmthdctmjqkjdom.supabase.co
+Public publishable key: included in app.js.
 
-SECURITY & KEY HYGIENE
-- Browser-side code uses ONLY the public publishable key.
-- Do NOT put any Supabase secret key, service_role key, or database password in GitHub or browser files.
-- A previously exposed secret key has been excluded and must never be reused.
+No manual key replacement is required. The key in app.js is the public publishable key, intended for browser use. It is not a secret key.
 
-EXISTING DATABASE FOUNDATION (14 TABLES)
-1. profiles
-2. businesses
-3. categories
-4. products
-5. enquiries
-6. quotations
-7. orders
-8. reviews
-9. wishlists
-10. notifications
-11. ad_campaigns
-12. admin_users
-13. platform_settings
-14. admin_activity_logs
+CURRENT FRONTEND CONNECTION
+- Supabase JS v2 is loaded from the jsDelivr CDN in index.html.
+- app.js initializes the Supabase browser client.
+- The frontend reads active categories, active products and verified active businesses under the existing RLS policies.
+- Customer email/password registration and sign-in are included.
+- The existing database trigger is expected to create the profile after auth user creation.
 
-Existing backend objects already configured in Supabase (do not recreate unnecessarily):
-- Row Level Security (RLS) enabled with policies across all 14 tables
-- Admin verification helper function
-- New-user profile creation trigger
-- Updated-at timestamp triggers
-- Foreign keys and indexes
-- Private Storage bucket: product-images (with 4 Storage policies for verified suppliers)
+IMPORTANT SECURITY
+A Supabase secret/service_role key, database password or other privileged credential must never be placed in browser JavaScript or GitHub. A secret key was previously exposed during setup; revoke/rotate that secret in Supabase before further privileged backend development. Do not replace the public publishable key with a secret key.
 
-TABLES & COLUMNS CURRENTLY QUERIED BY app.js
-1. categories
-   - Columns: id, name, is_active
-   - Query: .select("id,name").eq("is_active", true).order("name")
-2. products
-   - Columns: id, business_id, category_id, product_name, description, price, currency, image_urls, is_active, created_at
-   - Relationships: businesses(business_name), categories(name)
-   - Query: .select("id,business_id,category_id,product_name,description,price,currency,image_urls,businesses(business_name),categories(name)").eq("is_active", true).order("created_at", { ascending: false }).limit(24)
-3. businesses
-   - Columns: id, owner_id, business_name, city, business_type, verification_status, is_active
-   - Public directory query: .select("id,business_name,city,business_type").eq("is_active", true).eq("verification_status", "verified").order("business_name").limit(9)
-   - Owner lookup query: .select("*").eq("owner_id", currentUser.id).maybeSingle()
-4. profiles
-   - Columns: id, full_name, phone, account_role
-   - Queries: .select("*").eq("id", currentUser.id).maybeSingle() and .upsert({ id, full_name, phone }, { onConflict: "id" })
+KNOWN LIMITATIONS — NOT IMPLEMENTED IN THIS PACKAGE
+Supplier application/business creation and admin approval; supplier product CRUD; private Storage signed-image delivery; customer enquiries and supplier responses; quotations; secure order creation and lifecycle; payments and reconciliation; review moderation; wishlists; notifications; advertising approvals/billing; subscriptions; full admin dashboard; analytics; legal pages; backups/monitoring; rate limiting/security headers; automated tests and production security review.
 
-IMPORTANT IMPLEMENTATION NOTES FOR NEXT STAGES
-- Public Reads & RLS: Public product and supplier grids depend on your existing RLS SELECT policies allowing anonymous/authenticated reads on active categories, active products, and active verified businesses.
-- Private Storage Bucket (product-images): Because product-images is a private bucket, raw storage paths in image_urls will not load via public URLs. When implementing product creation and listing display, upload files to product-images using the verified supplier Storage policies and render images via createSignedUrl(...) (or a controlled public-read strategy if later approved).
-- Authentication & Roles: Registration passes full_name, phone, and requested_role in auth user metadata and upserts profiles when a session is immediately returned. Public registration never sets account_role to admin. Supplier business creation in the businesses table and verification workflow must be wired in a subsequent step.
-- Live Connection Verification: Configuration values are saved in app.js, but live end-to-end browser testing against Supabase must be performed after deploying to GitHub Pages (or serving over HTTP/HTTPS).
+Do not weaken RLS policies or grant public writes to make the frontend appear to work. Each workflow must use the existing security model and be tested with customer, supplier and admin accounts.

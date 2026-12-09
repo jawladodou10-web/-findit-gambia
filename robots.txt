@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jawladodou10-web.github.io/-findit-gambia/sitemap.xml
+Sitemap: https://jawladou10-web.github.io/-findit-gambia/sitemap.xml

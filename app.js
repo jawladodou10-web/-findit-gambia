@@ -1,8 +1,8 @@
 /* FindIt Gambia — Supabase-connected starter frontend.
-   Configured with the public Supabase project URL and browser-safe publishable key only. */
+   Browser configuration contains only the public publishable key. */
 const SUPABASE_URL = "https://oxlbtmmthdctmjqkjdom.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_tysmtvVQ2Mp5UUKAXMSwXQ_9qlvTmsu";
-const isConfigured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
+const isConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_");
 const db = isConfigured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 const $ = (s, root=document) => root.querySelector(s);
@@ -20,7 +20,7 @@ function closeModal(id){const el=$("#"+id);el.classList.remove("open");el.setAtt
 function showAuth(mode="register", role=null){setAuthMode(mode);if(role)$("#roleSelect").value=role;toggleBusinessFields();openModal("authModal")}
 function setAuthMode(mode){authMode=mode;$$(".tabs button").forEach(b=>b.classList.toggle("selected",b.dataset.mode===mode));$("#registerFields").hidden=mode!=="register";$("#loginFields").hidden=mode!=="login";$("#authTitle").textContent=mode==="register"?"Create your account":"Welcome back";$("#authIntro").textContent=mode==="register"?"Join the marketplace and get started.":"Sign in to continue to your workspace.";$("#authSubmit").textContent=mode==="register"?"Create account":"Sign in";$("#authError").textContent="";$("#registerFields").querySelectorAll("input").forEach(i=>i.required=mode==="register" && !["phone","business_name","business_type","city"].includes(i.name));$("#loginFields").querySelectorAll("input").forEach(i=>i.required=mode==="login")}
 function toggleBusinessFields(){const show=$("#roleSelect").value==="supplier";$("#businessFields").hidden=!show;$("#businessFields").querySelectorAll("input").forEach(i=>i.required=show)}
-function configNotice(){if(!db)toast("Website preview is ready. Add your Supabase project URL and public key to activate accounts and live data.")}
+function configNotice(){if(!db)toast("Supabase could not be initialized. Check the network connection and browser console.")}
 function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(value,currency="GMD"){return new Intl.NumberFormat("en-GM",{style:"currency",currency:"GMD",maximumFractionDigits:2}).format(Number(value)||0)}
 function productCard(p){const image=Array.isArray(p.image_urls)?p.image_urls[0]:"";const supplier=p.businesses?.business_name||"Gambian supplier";const category=p.categories?.name||"Marketplace";return `<article class="product-card"><div class="product-image">${image?`<img src="${safeText(image)}" alt="${safeText(p.product_name)}" loading="lazy">`:'<span class="placeholder">▧</span>'}</div><div class="product-info"><h3>${safeText(p.product_name)}</h3><div class="price">${money(p.price)}</div><small>${safeText(category)} · ${safeText(supplier)}</small><button class="button outline small enquire-product" data-product="${p.id}" data-business="${p.business_id}">Contact supplier</button></div></article>`}

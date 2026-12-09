@@ -1,38 +1,28 @@
-FINDIT GAMBIA — CONSOLIDATED DEVELOPMENT PACKAGE
+FINDIT GAMBIA — SUPABASE-CONNECTED GITHUB UPLOAD PACKAGE
 
-Brand:
-FindIt Gambia
+Brand: FindIt Gambia
 Tagline: Your Needs. Our Search. Your Best Deal.
 Currency: Gambian Dalasi (GMD / D)
-Live Website: https://jawladodou10-web.github.io/-findit-gambia/
-Hosting: GitHub Pages
-Backend: Supabase (No Cloudflare)
+Live site: https://jawladou10-web.github.io/-findit-gambia/
 
-WHAT IS INCLUDED IN THIS ZIP
-- index.html: Marketplace homepage with corrected canonical, Open Graph, and JSON-LD URLs
-- styles.css: Mobile-first responsive stylesheet
-- app.js: Supabase browser client configured with Project URL and public publishable key, initial public reads, and basic email/password authentication scaffolding
-- google9ec5232953c2456a.html: Exact Google Search Console HTML verification file
-- robots.txt: Crawler rules referencing the live sitemap URL
-- sitemap.xml: Valid XML sitemap containing the live homepage URL
-- README-FIRST.txt: Quick overview and deployment checklist
-- SUPABASE-SETUP.txt: Supabase connection details, schema mapping, and RLS/Storage notes
-- GOOGLE-SEARCH-CONSOLE-SETUP.txt: Instructions to check verification and sitemap status
-- PROJECT-HANDOVER.txt: Full technical handover document for continuing development
+WHAT THIS PACKAGE DOES
+- Configures the existing starter frontend with the known Supabase project URL and public publishable key.
+- Corrects canonical, social and structured-data URLs to the actual GitHub Pages address.
+- Corrects robots.txt and sitemap.xml.
+- Includes the Google Search Console HTML verification file supplied for this site.
+- Preserves the current homepage, styles and first-stage auth/public-data scaffolding.
 
-CURRENT DEVELOPMENT STATUS
-This package is a clean, consolidated frontend foundation connected to your Supabase project configuration. It is NOT yet a fully operational marketplace.
-- Implemented in frontend: Public homepage layout, category filter UI, active category/product/verified-supplier read queries, and basic customer/supplier sign-up and sign-in scaffolding.
-- Not yet implemented in frontend: Supplier business onboarding form, verified supplier product CRUD, private product-images upload and signed URL display, customer enquiries, supplier quotations, orders, reviews, wishlists, notifications, advertising campaigns, subscriptions, and admin management views.
+UPLOAD INSTRUCTIONS
+1. Keep a backup of the current GitHub repository contents.
+2. Extract this ZIP on your device.
+3. Upload the extracted files into the ROOT of the existing repository (not the ZIP file).
+4. Choose to replace files with the same names.
+5. Commit the changes to the main branch and wait for GitHub Pages to finish deploying.
+6. Open the live site above and check that it loads.
 
-DEPLOYMENT TO GITHUB PAGES
-1. Back up your current repository files before replacing anything.
-2. Extract this ZIP archive.
-3. Upload all extracted files directly to the root of your GitHub repository (do not upload the ZIP file itself or nest them inside a subfolder).
-4. Ensure google9ec5232953c2456a.html remains untouched in the repository root.
-5. Commit your changes and wait for the GitHub Pages workflow to complete.
-6. Open https://jawladodou10-web.github.io/-findit-gambia/ on mobile and desktop to confirm deployment.
+IMPORTANT
+This package is a connected frontend foundation, NOT a completed production marketplace. Existing customer authentication and basic public reads are included. Supplier onboarding/approval, product management, private image signed URLs, enquiries, quotations, orders, payment processing, reviews, wishlists, notifications, advertising operations, subscriptions and full admin tools remain to be implemented and tested.
 
-SECURITY REMINDER
-- Only the public publishable key (sb_publishable_...) is included in app.js.
-- Never place any Supabase secret key, service_role key, database password, or .env file in this repository.
+Only the public Supabase publishable key is included in app.js. Never add a secret key, service_role key, database password or privileged credential to GitHub.
+
+Supplier plan prices shown in the current design are illustrative and are not active offers.
