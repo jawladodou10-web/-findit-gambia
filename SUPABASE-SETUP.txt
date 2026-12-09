@@ -1,22 +1,67 @@
-SUPABASE CONNECTION — FINDIT GAMBIA
+SUPABASE SETUP — FINDIT GAMBIA
 
-This package is already configured with the existing project: findit-gambia.
-Project URL: https://oxlbtmmthdctmjqkjdom.supabase.co
-Public publishable key: included in app.js.
+Existing project: findit-gambia
+URL: https://oxlbtmmthdctmjqkjdom.supabase.co
+Frontend key: stored in js/config.js (publishable key only)
 
-No manual key replacement is required. The key in app.js is the public publishable key, intended for browser use. It is not a secret key.
+Migrations to apply after backup/staging review:
+Fresh setup: run in timestamp order:
+1. supabase/migrations/202612110001_existing_schema_completion.sql
+2. supabase/migrations/202612120001_security_and_schema_corrections.sql
 
-CURRENT FRONTEND CONNECTION
-- Supabase JS v2 is loaded from the jsDelivr CDN in index.html.
-- app.js initializes the Supabase browser client.
-- The frontend reads active categories, active products and verified active businesses under the existing RLS policies.
-- Customer email/password registration and sign-in are included.
-- The existing database trigger is expected to create the profile after auth user creation.
+If the earlier master ZIP migration was already applied, run only migration 2. It is specifically designed to correct the earlier notification types, anonymous policy expressions, product grants, refund reconciliation and advertising-event access.
 
-IMPORTANT SECURITY
-A Supabase secret/service_role key, database password or other privileged credential must never be placed in browser JavaScript or GitHub. A secret key was previously exposed during setup; revoke/rotate that secret in Supabase before further privileged backend development. Do not replace the public publishable key with a secret key.
+This migration assumes the exact schema in the supplied handover. It uses existing core tables and existing public.is_admin(). It does not create a parallel marketplace_products/orders/enquiries/quotations/reviews/wishlists system.
 
-KNOWN LIMITATIONS — NOT IMPLEMENTED IN THIS PACKAGE
-Supplier application/business creation and admin approval; supplier product CRUD; private Storage signed-image delivery; customer enquiries and supplier responses; quotations; secure order creation and lifecycle; payments and reconciliation; review moderation; wishlists; notifications; advertising approvals/billing; subscriptions; full admin dashboard; analytics; legal pages; backups/monitoring; rate limiting/security headers; automated tests and production security review.
+New tables are limited to:
+- supplier_applications: supplier onboarding and review lifecycle
+- payment_records: payment references and administrator reconciliation
+- subscription_plans: configurable plan catalogue
+- supplier_subscriptions: supplier plan assignment and lifecycle
+- support_tickets: customer complaints/support cases
+- ad_event_dedup: server-only deduplication for advertising event tracking
 
-Do not weaken RLS policies or grant public writes to make the frontend appear to work. Each workflow must use the existing security model and be tested with customer, supplier and admin accounts.
+Additive columns:
+- categories.parent_id for hierarchy
+- products.specifications JSONB, sku and availability_status
+
+RPCs include:
+- findit_submit_supplier_application
+- findit_admin_review_supplier
+- findit_admin_review_existing_business
+- findit_supplier_create_quotation
+- findit_supplier_create_campaign
+- findit_accept_quotation
+- findit_create_order_from_quotation
+- findit_supplier_update_order_status
+- findit_submit_payment
+- findit_admin_review_payment
+- findit_admin_review_campaign
+- findit_record_ad_event(p_campaign_id, p_event, p_event_hash) (service-role only; atomic dedup + counter transaction)
+- findit_submit_support_ticket
+- findit_submit_review
+- findit_request_subscription
+- findit_admin_set_plan
+- findit_admin_set_subscription
+- findit_admin_upsert_category
+- findit_admin_update_setting
+- findit_admin_review_review
+- findit_get_public_payment_instructions
+
+Edge Functions:
+1. admin-operations: checks the caller's UUID against existing public.admin_users using a service-side lookup; can suspend/reactivate Auth users and grant/revoke admin access.
+2. ad-event: validates approved campaign dates and active verified supplier, deduplicates campaign/event/IP/browser counts in a 10-minute window and calls the service-role-only atomic SQL RPC. It does not directly access ad_event_dedup; the RPC writes the private table and increments counters in one transaction.
+3. product-image-url: checks the product is active and its business verified/active before generating a short-lived signed URL from the private bucket.
+4. payment-webhook: deliberately returns 503 until a real payment provider is selected and cryptographic webhook verification is implemented.
+
+Required Edge Function secrets for admin-operations, ad-event and product-image-url:
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+
+Do not add service-role credentials to the frontend or repository. payment-webhook is disabled/fail-closed; no provider secret is required until a provider adapter is written and reviewed.
+
+Payment provider: not selected. Manual bank transfer/mobile money references can be submitted, but an administrator must independently reconcile them. A bank account, mobile-money provider, webhook signature algorithm, merchant account and provider credentials are external dependencies.
+
+The migrations grant service_role the limited table/column privileges required by admin-operations and the read/sign operations required by ad-event and product-image-url. The service role has no direct access to ad_event_dedup; only the atomic RPC is executable by service_role. The private product-images bucket remains private.
+
+Before live migration, verify exact table grants, existing policies and triggers in the target project. The handover was supplied as text and was not independently introspected against the live project during this build.

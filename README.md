@@ -1,84 +1,38 @@
-# FindIt Gambia 2.0 — production-oriented marketplace foundation
+# FindIt Gambia — Complete Transformation Master Package
 
-This is an updated Cloudflare Workers + D1 marketplace source package using the supplied FindIt Gambia brand artwork. During review, supplier registration was corrected to persist its generated storefront slug, and the Free-plan fallback was corrected for suppliers without an active paid subscription. It includes a responsive public marketplace, supplier/customer registration, role-aware sessions, supplier storefront profile and product management, enquiry creation, subscription plan definitions, supplier advertising campaign requests, and initial admin overview/moderation APIs.
+**Tagline:** Your Needs. Our Search. Your Best Deal.  
+**Currency:** Gambian Dalasi (GMD)  
+**Frontend:** Static HTML/CSS/JavaScript ES modules with Supabase JS v2  
+**Backend:** Existing Supabase project, additive PostgreSQL migration and Edge Functions
 
-## Important launch status
+This release rebuilds the previous starter around the 14 existing public tables described in the supplied technical handover. It does **not** create parallel `marketplace_products`, `marketplace_orders`, `marketplace_enquiries`, `marketplace_quotations`, `marketplace_reviews` or `marketplace_wishlists` tables.
 
-This is a substantial working foundation, **not a claim that the marketplace is already production-certified or deployed**. Before accepting real businesses or money, complete the launch checklist below. The payment flow intentionally records payment references for manual administrator verification; it does not pretend that a payment has succeeded. Checkout/order fulfilment, actual file uploads, transactional email/SMS, full admin screens, rate limiting/WAF rules, privacy/terms pages and external payment-provider integration still need configuration/implementation and testing.
+## Start here
 
-## Stack
+1. Read `README-FIRST.txt`.
+2. Read `COMPLETE-SETUP-GUIDE.txt` before changing GitHub or Supabase.
+3. Review `supabase/migrations/202612110001_existing_schema_completion.sql`.
+4. Apply the single migration to a backup/staging environment first.
+5. Deploy the four Edge Functions listed in `SUPABASE-SETUP.txt`.
+6. Configure Edge Function secrets in Supabase, never in GitHub or browser code.
+7. Publish the repository root with GitHub Pages.
+8. Run `tests/SMOKE-TESTS.md` with separate buyer, supplier and administrator accounts.
 
-- Cloudflare Worker for API and static asset delivery
-- Cloudflare D1 for relational marketplace data
-- Cloudflare R2 planned for product/business media (bucket binding template included)
-- Web Crypto PBKDF2 password hashing and SHA-256 hashed session tokens
-- HttpOnly, Secure, SameSite=Lax session cookie
-- Server-enforced role checks for customer, supplier and admin routes
+## Existing infrastructure
 
-## GitHub source control and automated deployment
+- Supabase URL: `https://oxlbtmmthdctmjqkjdom.supabase.co`
+- GitHub repository: `https://github.com/jawladou10-web/-findit-gambia`
+- GitHub Pages: `https://jawladou10-web.github.io/-findit-gambia/`
+- Browser config is in `js/config.js` and contains only the public publishable key.
 
-GitHub is used to store and version the source code. This is a full-stack Cloudflare Workers + D1 application; GitHub Pages cannot run its API or database. The `public` folder is served by the Cloudflare Worker through the static-assets binding.
+## Architecture
 
-For repository upload and deployment setup, see `GITHUB_SETUP_GUIDE.md`. A GitHub Actions workflow is included at `.github/workflows/deploy-cloudflare.yml`. It deploys on pushes to `main` after the Cloudflare account, D1 database ID, and GitHub Actions secrets are configured. Required repository secrets are `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+Core marketplace records continue to use the existing tables: `profiles`, `businesses`, `categories`, `products`, `enquiries`, `quotations`, `orders`, `reviews`, `wishlists`, `notifications`, `ad_campaigns`, `admin_users`, `admin_activity_logs`, and `platform_settings`.
 
-The workflow is a deployment mechanism, not a substitute for configuring Cloudflare resources or completing the production launch checklist. Do not upload credentials to the repository.
+The additive migration introduces only missing domain records: `supplier_applications`, `payment_records`, `subscription_plans`, `supplier_subscriptions`, `support_tickets`, and a private `ad_event_dedup` table. It also adds category hierarchy and structured product specifications. No existing table is dropped or renamed.
 
-## Local development
+The application uses the existing `is_admin()` function and `admin_users` table as the authorization source. `profiles.account_role` is a display/workflow role, not an authorization boundary.
 
-1. Install Node.js 20+.
-2. From this folder run `npm install`.
-3. Create a Cloudflare D1 database: `npx wrangler d1 create findit-db`.
-4. Put the returned database ID into `wrangler.toml`.
-5. Run `npm run db:local`.
-6. Run `npm run dev`.
+## Important release status
 
-## Cloudflare deployment
-
-1. Create a production D1 database and set its ID in `wrangler.toml`.
-2. Run `npm run db:remote` to apply the initial schema and plan seeds.
-3. Create an R2 bucket called `findit-media`; add the R2 binding in `wrangler.toml` before implementing/enabling uploads.
-4. Set `PUBLIC_BASE_URL` to the final custom domain and configure the domain in Cloudflare.
-5. Run `npm run deploy`.
-6. Test `/api/health`, registration, login, logout, supplier dashboard, product creation, enquiry flow and admin permissions on the deployed domain.
-
-## Create the first administrator
-
-1. Register a normal account through the website using an email controlled by the platform owner.
-2. Find that account's ID in D1:
-   `npx wrangler d1 execute findit-db --remote --command="SELECT id,email,role FROM users;"`
-3. Promote only the intended owner account:
-   `npx wrangler d1 execute findit-db --remote --command="UPDATE users SET role='admin' WHERE email='OWNER_EMAIL_HERE';"`
-4. Sign out and sign back in. Never expose the admin account credentials or leave an untrusted account with the admin role.
-
-## Current API surface
-
-Public: `GET /api/health`, `GET /api/plans`, `GET /api/products`, `GET /api/suppliers`, `GET /api/ads/active`.
-
-Authentication: `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`.
-
-Supplier: `GET /api/supplier/dashboard`, `GET|POST /api/supplier/products`, `PATCH|DELETE /api/supplier/products/:id`, `PATCH /api/supplier/profile`, `GET|POST /api/supplier/ads`, `POST /api/supplier/subscription-request`, `GET /api/supplier/inquiries`, `GET /api/supplier/orders`.
-
-Customer: `GET /api/customer/dashboard`, `POST /api/inquiries`.
-
-Admin: `GET /api/admin/overview`, `GET /api/admin/payments`, `PATCH /api/admin/payments/:id`, `PATCH /api/admin/ads/:id`.
-
-## Launch blockers / production checklist
-
-- Confirm subscription prices, plan entitlements, ad inventory, campaign rules and refund policy with the platform owner. Current Dalasi prices are sample defaults in the migration.
-- Choose and contract a supported payment provider for The Gambia; implement signed webhook verification, idempotency, reconciliation and refund handling. Do not collect card details in this application.
-- Implement R2 upload endpoints with MIME/type/size validation, randomized object keys, authorization and image processing. Until then, product images accept a URL field only.
-- Complete supplier order creation, order item transactions, status workflow, customer order screens and delivery/pickup handling.
-- Add email/SMS verification, password reset, login throttling, registration throttling, CSRF protection for state-changing cookie-authenticated requests, abuse controls and security headers/CSP.
-- Add full admin UI for supplier moderation, subscription/payment review, campaign approval, category management, complaints, reports and audit-log review.
-- Add privacy policy, terms of service, supplier agreement, ad disclosure, cookie notice, data-retention and account deletion processes.
-- Configure monitoring, alerts, backups, D1 restore procedures and incident response.
-- Run independent security review and end-to-end tests on desktop and low-bandwidth mobile devices before opening registration publicly.
-
-## Commercial logic
-
-All supplier tiers have the same core ability to manage their own storefront and products. Plan entitlements change product limits and promotional visibility. Search ranking is a disclosed sponsored/plan-based signal, not a guarantee of sales. Pop-ups are only eligible for plans that include them and should be frequency-capped and clearly labelled as sponsored. Administrators retain moderation and platform governance authority; they do not need to manage suppliers' daily product edits.
-
-
-## Launch readiness register
-
-See `docs/LAUNCH_READINESS.md` for a clear list of included components, deployment prerequisites, and functionality that remains unimplemented or requires production testing.
+This is a substantial integrated implementation package, but it has **not** been connected to or tested against the live Supabase database from this environment. The migration is based on the supplied schema handover, not a fresh live schema dump. It must be reviewed and applied to a backup/staging environment before production. See `docs/FEATURE-MATRIX.md` and `docs/RELEASE-AND-TEST-CHECKLIST.md` for exact implemented, unverified and external-dependency boundaries.

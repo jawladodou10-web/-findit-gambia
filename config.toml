@@ -1,0 +1,13 @@
+project_id = "oxlbtmmthdctmjqkjdom"
+
+[functions.admin-operations]
+verify_jwt = true
+
+[functions.ad-event]
+verify_jwt = false
+
+[functions.product-image-url]
+verify_jwt = false
+
+[functions.payment-webhook]
+verify_jwt = false

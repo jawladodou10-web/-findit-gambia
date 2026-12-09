@@ -1,104 +1,21 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#102c62">
-  <meta name="description" content="FindIt Gambia helps you discover products, compare offers and connect with businesses and suppliers across The Gambia.">
-  <meta name="robots" content="index,follow,max-image-preview:large">
-  <link rel="canonical" href="https://jawladou10-web.github.io/-findit-gambia/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="FindIt Gambia">
-  <meta property="og:title" content="FindIt Gambia | Your Needs. Our Search. Your Best Deal.">
-  <meta property="og:description" content="Discover products, compare offers and connect with businesses across The Gambia.">
-  <meta property="og:url" content="https://jawladou10-web.github.io/-findit-gambia/">
-  <meta name="twitter:card" content="summary_large_image">
-  <title>FindIt Gambia | Your Needs. Our Search. Your Best Deal.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "FindIt Gambia",
-    "url": "https://jawladou10-web.github.io/-findit-gambia/",
-    "description": "A marketplace for discovering products and connecting with businesses across The Gambia.",
-    "areaServed": {"@type": "Country", "name": "The Gambia"}
-  }
-  </script>
-  <!-- Optional Google Analytics: add a Measurement ID only after creating a GA4 property and reviewing consent/privacy requirements. -->
-  <!-- GOOGLE_ANALYTICS_GTAG_PLACEHOLDER -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./app.js" defer></script>
-</head>
+<html lang="en-GM"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e52"><meta name="description" content="FindIt Gambia connects buyers with verified Gambian suppliers, products and business services."><link rel="canonical" href="https://jawladou10-web.github.io/-findit-gambia/"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>FindIt Gambia | Your Needs. Our Search. Your Best Deal.</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body>
-  <div class="topline"><span>🇬🇲 The Gambia's business discovery marketplace</span><span>Local products · Trusted businesses · Better choices</span></div>
-  <header class="header">
-    <a class="brand" href="#home"><span class="brand-mark">F<span>G</span></span><span class="brand-name">FindIt <b>Gambia</b><small>Your Needs. Our Search. Your Best Deal.</small></span></a>
-    <form class="search" id="searchForm"><input id="searchInput" placeholder="Search products, suppliers or categories…" aria-label="Search marketplace"><button>Search</button></form>
-    <div class="header-actions"><button class="link-button" id="signInBtn">Sign in</button><button class="button primary small" id="joinBtn">Join free</button><button class="avatar-button" id="accountBtn" aria-label="Account">♙</button></div>
-  </header>
-  <nav class="nav"><a class="active" href="#home">Home</a><a href="#products">Products</a><a href="#suppliers">Suppliers</a><a href="#how">How it works</a><a href="#plans">Supplier plans</a><a href="#footer">Help</a></nav>
-
-  <main id="home">
-    <section class="hero container">
-      <div class="hero-copy">
-        <div class="eyebrow"><i></i> MADE FOR THE GAMBIAN MARKET</div>
-        <h1>Find what you need.<br><em>Grow what you do.</em></h1>
-        <p class="hero-lead">Discover products, compare offers and connect directly with businesses across The Gambia. One marketplace brings buyers and suppliers closer.</p>
-        <div class="hero-buttons"><a class="button gold" href="#products">Explore marketplace <b>→</b></a><button class="button ghost-light" id="supplierHero">Open your business shop</button></div>
-        <div class="hero-note"><span class="mini-seal">✓</span><span><b>Built around local business.</b><small>Discover. Compare. Connect. Grow.</small></span></div>
-      </div>
-      <div class="hero-visual" aria-label="FindIt Gambia marketplace illustration">
-        <div class="visual-ring ring-a"></div><div class="visual-ring ring-b"></div>
-        <div class="visual-panel panel-one"><span class="panel-icon">✓</span><span><b>Trusted connections</b><small>Find businesses with confidence</small></span></div>
-        <div class="market-illustration"><div class="shop-icon">⌂</div><div class="market-bag">🛍</div><div class="market-caption"><b>Shop local. Shop smart.</b><small>Discover more across The Gambia.</small></div></div>
-        <div class="visual-panel panel-two"><span class="panel-icon green">↗</span><span><b>Grow your business</b><small>Your own online storefront</small></span></div>
-        <div class="flag"><i></i><i></i><i></i><i></i></div>
-      </div>
-    </section>
-
-    <section class="steps-strip"><div><b>01</b> Discover local suppliers</div><div><b>02</b> Compare products & prices</div><div><b>03</b> Connect directly</div><div><b>04</b> Grow with confidence</div></section>
-
-    <section class="section container" id="categories">
-      <div class="section-head"><div><span class="eyebrow">EXPLORE BY CATEGORY</span><h2>What are you looking for?</h2><p>Choose a category to start discovering products and businesses.</p></div><a class="arrow" href="#products">Browse products →</a></div>
-      <div class="category-grid" id="categoryGrid">
-        <button class="category" data-category="Electronics & Appliances"><span>⌁</span><b>Electronics</b><small>Devices & appliances</small></button>
-        <button class="category" data-category="Fashion & Textiles"><span>✦</span><b>Fashion</b><small>Clothing & accessories</small></button>
-        <button class="category" data-category="Home & Living"><span>⌂</span><b>Home & Living</b><small>Make life comfortable</small></button>
-        <button class="category" data-category="Food & Beverages"><span>♧</span><b>Food & Grocery</b><small>Everyday essentials</small></button>
-        <button class="category" data-category="Construction Materials"><span>▦</span><b>Construction</b><small>Build and renovate</small></button>
-        <button class="category" data-category="Health & Beauty"><span>✚</span><b>Health & Beauty</b><small>Care and wellbeing</small></button>
-        <button class="category" data-category="Tools & Hardware"><span>⚒</span><b>Tools & Hardware</b><small>Equipment and supplies</small></button>
-        <button class="category" data-category=""><span>＋</span><b>More categories</b><small>Explore everything</small></button>
-      </div>
-    </section>
-
-    <section class="section soft" id="products"><div class="container">
-      <div class="section-head"><div><span class="eyebrow">THE MARKETPLACE</span><h2>Explore products</h2><p>Discover products listed by businesses on FindIt Gambia.</p></div><div class="filters"><select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select><button class="button outline small" id="refreshProducts">Refresh</button></div></div>
-      <div class="product-grid" id="productGrid"><div class="empty">Marketplace products will appear here when suppliers publish listings.</div></div>
-    </div></section>
-
-    <section class="section container" id="suppliers"><div class="section-head"><div><span class="eyebrow">BUSINESS DIRECTORY</span><h2>Meet local suppliers</h2><p>Explore business profiles and connect with the people behind the products.</p></div><button class="button outline small" id="supplierSearch">Find a supplier →</button></div><div class="supplier-grid" id="supplierGrid"><div class="empty">Supplier storefronts will appear here as businesses join.</div></div></section>
-
-    <section class="business-band"><div class="container band-inner"><div><span class="eyebrow light">FOR GAMBIAN BUSINESSES</span><h2>Your business deserves<br>a place online.</h2><p>Create a storefront, manage products and reach customers. Core business tools are available to every supplier; paid plans add promotional opportunities.</p><button class="button gold" id="supplierCta">Create your supplier account →</button></div><div class="benefits"><div><b>01</b><span><strong>Your own storefront</strong><small>Present your business professionally.</small></span></div><div><b>02</b><span><strong>Manage it yourself</strong><small>Control products, prices and enquiries.</small></span></div><div><b>03</b><span><strong>Choose your visibility</strong><small>Explore optional promotional placements.</small></span></div></div></div></section>
-
-    <section class="section container" id="plans"><div class="section-head centered"><div><span class="eyebrow">GROW AT YOUR PACE</span><h2>Choose how you get seen</h2><p>Every supplier gets core shop-management tools. Plans can offer additional promotional reach.</p></div></div><div class="plans">
-      <article class="plan"><span>Free</span><h3>D0 <small>/ month</small></h3><p>Start your online business.</p><ul><li>Business storefront</li><li>Product management</li><li>Customer enquiries</li><li>Standard visibility</li></ul><button class="button outline plan-button">Get started</button></article>
-      <article class="plan featured"><label>POPULAR</label><span>Standard</span><h3>D500 <small>/ month</small></h3><p>Build stronger visibility.</p><ul><li>Everything in Free</li><li>Enhanced search placement</li><li>Up to 100 products</li><li>Performance insights</li></ul><button class="button primary plan-button">Choose Standard</button></article>
-      <article class="plan"><span>Premium</span><h3>D1,500 <small>/ month</small></h3><p>Put your business forward.</p><ul><li>Everything in Standard</li><li>Featured supplier eligibility</li><li>Promotional banner eligibility</li><li>Up to 500 products</li></ul><button class="button outline plan-button">Choose Premium</button></article>
-      <article class="plan"><span>Business Plus</span><h3>D3,000 <small>/ month</small></h3><p>More promotional options.</p><ul><li>Everything in Premium</li><li>Top-tier search eligibility</li><li>Campaign pop-up eligibility</li><li>Up to 2,000 products</li></ul><button class="button outline plan-button">Choose Business Plus</button></article>
-    </div><p class="fine-print">Illustrative package prices and limits only. Final plans, advertising inventory and payment arrangements must be approved by the platform administrator before launch.</p></section>
-
-    <section class="section soft" id="how"><div class="container"><div class="section-head centered"><div><span class="eyebrow">SIMPLE BY DESIGN</span><h2>A marketplace built for both sides</h2><p>Whether you're shopping or building a business, FindIt Gambia brings the experience together.</p></div></div><div class="how-grid"><article><b>01</b><h3>Discover</h3><p>Search products, browse categories and explore supplier storefronts.</p></article><article><b>02</b><h3>Connect</h3><p>Contact businesses, ask questions and discuss what you need.</p></article><article><b>03</b><h3>Manage</h3><p>Customers manage activity; suppliers run their online shops.</p></article><article><b>04</b><h3>Grow</h3><p>Businesses can explore advertising options to improve visibility.</p></article></div></div></section>
-  </main>
-
-  <footer id="footer"><div class="container footer-grid"><div><a class="brand footer-logo" href="#home"><span class="brand-mark">F<span>G</span></span><span class="brand-name">FindIt <b>Gambia</b><small>Your Needs. Our Search. Your Best Deal.</small></span></a><p>Connecting Gambian customers and businesses.</p></div><div><b>Marketplace</b><a href="#products">Explore products</a><a href="#suppliers">Find suppliers</a><a href="#plans">Supplier plans</a></div><div><b>Get started</b><a href="#" id="footerCustomer">Join as a customer</a><a href="#" id="footerSupplier">Register your business</a><a href="#how">How it works</a></div><div><b>Support</b><a href="mailto:support@finditgambia.com">support@finditgambia.com</a><span>The Gambia</span></div></div><div class="footer-bottom container"><span>© <span id="year"></span> FindIt Gambia. All rights reserved.</span><span>Your Needs. Our Search. Your Best Deal.</span></div></footer>
-
-  <div class="modal-backdrop" id="authModal" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="close" id="modalClose" aria-label="Close">×</button><span class="eyebrow">WELCOME TO FINDIT GAMBIA</span><h2 id="authTitle">Create your account</h2><p id="authIntro">Join the marketplace and get started.</p><div class="tabs"><button class="selected" data-mode="register">Create account</button><button data-mode="login">Sign in</button></div><form id="authForm"><div id="registerFields"><label>Full name<input name="full_name" autocomplete="name" required></label><label>Email address<input name="email" type="email" autocomplete="email" required></label><label>Phone number<input name="phone" autocomplete="tel"></label><label>I want to<select name="role" id="roleSelect"><option value="customer">Shop as a customer</option><option value="supplier">Register my business</option></select></label><div id="businessFields" hidden><label>Business name<input name="business_name"></label><label>Business category<input name="business_type" placeholder="e.g. Retail"></label><label>Business city / area<input name="city" placeholder="e.g. Banjul"></label></div><label>Password<input name="password" type="password" minlength="12" autocomplete="new-password" required><small>Use at least 12 characters.</small></label></div><div id="loginFields" hidden><label>Email address<input name="login_email" type="email" autocomplete="username"></label><label>Password<input name="login_password" type="password" autocomplete="current-password"></label></div><p class="error" id="authError" role="alert"></p><button class="button primary full" id="authSubmit">Create account</button><p class="fine-print">By continuing, you agree to use the marketplace responsibly and comply with its terms and policies.</p></form></section></div>
-  <div class="modal-backdrop" id="accountModal" aria-hidden="true"><section class="modal wide" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><button class="close" id="accountClose" aria-label="Close">×</button><span class="eyebrow">YOUR WORKSPACE</span><h2 id="accountTitle">My account</h2><p id="accountMessage">Sign in to manage your marketplace activity.</p><div id="workspace"></div></section></div>
-  <div class="toast" id="toast" role="status"></div>
-</body>
-</html>
+<div class="topbar"><span>The Gambia's B2B marketplace</span><span>Gambian Dalasi (GMD) · Discover · Compare · Connect</span></div>
+<header class="header"><a class="brand" href="#home"><span class="brandmark">F</span><span><b>FindIt Gambia</b><small>Your Needs. Our Search. Your Best Deal.</small></span></a><form id="searchForm" class="search"><input id="searchInput" placeholder="Search products, suppliers and categories" aria-label="Search marketplace"><select id="categoryFilter"><option value="">All categories</option></select><button>Search</button></form><div class="head-actions"><button class="text-btn" id="signinBtn">Sign in</button><button class="primary" id="joinBtn">Join free</button><button class="secondary hidden" id="accountBtn">My workspace</button></div></header>
+<nav class="nav"><a href="#home">Home</a><a href="#categories">Categories</a><a href="#products">Products</a><a href="#suppliers">Suppliers</a><a href="#plans">Supplier plans</a><a href="#sell">Sell on FindIt</a></nav>
+<main id="home">
+<section class="hero"><div class="hero-copy"><div class="eyebrow">DISCOVER · CONNECT · TRADE</div><h1>Source smarter.<br><em>Trade better.</em></h1><p>Find products, compare supplier quotations and connect with businesses across The Gambia through one trusted marketplace.</p><div class="hero-actions"><a class="primary linkbtn" href="#products">Explore products</a><button class="secondary" id="heroSupplier">Become a supplier</button></div><div class="trustline"><span>✓ Verified supplier directory</span><span>✓ Buyer enquiries and quotations</span><span>✓ GMD-first marketplace</span></div></div><div class="hero-panel"><div class="hero-badge">FINDIT GAMBIA MARKETPLACE</div><div class="hero-orbit"><div class="orbit-core">F</div><div class="float-card fc1">▦ <b>Product sourcing</b><small>Find what you need</small></div><div class="float-card fc2">♧ <b>Supplier network</b><small>Connect with businesses</small></div><div class="float-card fc3">₲ <b>Better quotations</b><small>Compare offers</small></div></div></div></section>
+<section class="quick-stats"><div><b>One marketplace</b><small>Products and services</small></div><div><b>Local connections</b><small>Gambian businesses</small></div><div><b>Business enquiries</b><small>Request supplier quotes</small></div><div><b>GMD</b><small>Dalasi-first experience</small></div></section>
+<section class="section" id="categories"><div class="section-head"><div><label>EXPLORE THE MARKET</label><h2>Shop by category</h2><p>Browse business supplies and products.</p></div></div><div id="categoryGrid" class="category-grid"><div class="loading">Loading categories…</div></div></section>
+<section class="section soft" id="products"><div class="section-head"><div><label>MARKETPLACE</label><h2>Products from suppliers</h2><p>Explore listings from active, verified businesses.</p></div><div class="filter-row"><select id="sortFilter"><option value="newest">Recently added</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select><input id="cityFilter" placeholder="Supplier city" aria-label="Supplier city"><input id="minPrice" type="number" min="0" placeholder="Min GMD" aria-label="Minimum price"><input id="maxPrice" type="number" min="0" placeholder="Max GMD" aria-label="Maximum price"></div></div><div id="sponsoredGrid" class="sponsored-grid"></div><div id="productGrid" class="product-grid"><div class="loading">Loading marketplace…</div></div><div class="center"><button id="loadMore" class="secondary">Load more products</button></div><p class="disclaimer">Confirm final pricing, stock and delivery terms directly with the supplier before payment.</p></section>
+<section class="section" id="suppliers"><div class="section-head"><div><label>BUSINESS DIRECTORY</label><h2>Meet local suppliers</h2><p>Discover verified businesses and connect with the right supplier.</p></div></div><div id="supplierGrid" class="supplier-grid"><div class="loading">Loading suppliers…</div></div></section>
+<section class="section soft" id="plans"><div class="section-head"><div><label>GROW WITH FINDIT</label><h2>Supplier plans</h2><p>Plan prices and benefits are configurable by the platform administrator.</p></div></div><div id="planGrid" class="plan-grid"><div class="loading">Loading plans…</div></div></section>
+<section class="sell-band" id="sell"><div><label>GROW YOUR BUSINESS</label><h2>Put your business in front of more buyers.</h2><p>Apply to become a supplier and manage your products, enquiries and quotations from one workspace.</p></div><button class="gold-btn" id="sellBtn">Start supplier application</button></section>
+</main>
+<section id="workspace" class="section workspace hidden"><div class="workspace-head"><div><label>YOUR ACCOUNT</label><h2 id="workspaceTitle">My workspace</h2><p id="workspaceIntro"></p></div><div class="workspace-actions"><button class="secondary" id="refreshWorkspace">Refresh</button><button class="text-btn" id="signoutBtn">Sign out</button></div></div><div id="workspaceContent"></div></section>
+<footer><div class="footer-inner"><div><b>FindIt Gambia</b><p>Your Needs. Our Search. Your Best Deal.</p></div><div><a href="#products">Browse products</a><a href="#suppliers">Find suppliers</a><a href="#sell">Sell on FindIt</a></div><small>© <span id="year"></span> FindIt Gambia. Prices shown in GMD where applicable.</small></div></footer>
+<dialog id="authDialog"><form id="authForm" class="dialog-form"><button type="button" class="close" data-close="authDialog">×</button><label>FINDIT GAMBIA ACCOUNT</label><h2 id="authTitle">Join the marketplace</h2><p id="authIntro">Create an account to connect with buyers and suppliers.</p><div class="tabs"><button type="button" data-mode="register" class="active">Register</button><button type="button" data-mode="login">Sign in</button></div><div id="registerFields"><label>Full name</label><input name="full_name" autocomplete="name" required><label>Account type</label><select name="account_role" id="roleSelect"><option value="customer">Buyer / Customer</option><option value="supplier">Supplier</option></select></div><label>Email address</label><input name="email" type="email" autocomplete="email"><label>Password</label><input name="password" type="password" minlength="8" autocomplete="new-password" required><button class="primary full" id="authSubmit">Create account</button><p class="form-error" id="authError" role="alert"></p><small>Supplier accounts must complete business verification before publishing products.</small></form></dialog>
+<dialog id="productDialog"><form id="productForm" class="dialog-form"><button type="button" class="close" data-close="productDialog">×</button><label>SUPPLIER WORKSPACE</label><h2 id="productFormTitle">Add a product</h2><input type="hidden" name="id"><label>Product name</label><input name="product_name" required maxlength="180"><label>Category</label><select name="category_id" id="productCategory"><option value="">Choose category</option></select><label>Description</label><textarea name="description" rows="3"></textarea><label>Specifications (JSON object, optional)</label><textarea name="specifications" rows="3" placeholder="{&quot;colour&quot;:&quot;Blue&quot;,&quot;material&quot;:&quot;Cotton&quot;}"></textarea><div class="two-col"><div><label>Price (GMD)</label><input name="price" type="number" min="0" step="0.01"></div><div><label>Minimum order quantity</label><input name="minimum_order_quantity" type="number" min="1" value="1" required></div></div><div class="two-col"><div><label>Stock quantity</label><input name="stock_quantity" type="number" min="0" value="0"></div><div><label>SKU (optional)</label><input name="sku"></div></div><label>Product images (JPEG, PNG or WebP; max 5 MB each)</label><input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple><button class="primary full">Save product</button><p class="form-error" id="productError"></p></form></dialog>
+<dialog id="detailDialog"><div class="dialog-form detail-form"><button type="button" class="close" data-close="detailDialog">×</button><div id="detailContent"></div></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><script type="module" src="js/app.js"></script></body></html>

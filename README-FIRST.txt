@@ -1,28 +1,45 @@
-FINDIT GAMBIA — SUPABASE-CONNECTED GITHUB UPLOAD PACKAGE
+FINDIT GAMBIA — READ THIS FIRST
 
-Brand: FindIt Gambia
-Tagline: Your Needs. Our Search. Your Best Deal.
-Currency: Gambian Dalasi (GMD / D)
-Live site: https://jawladou10-web.github.io/-findit-gambia/
+This package is built to extend your existing Supabase project. It is not a new Supabase project and it does not intentionally replace your 14 existing public tables.
 
-WHAT THIS PACKAGE DOES
-- Configures the existing starter frontend with the known Supabase project URL and public publishable key.
-- Corrects canonical, social and structured-data URLs to the actual GitHub Pages address.
-- Corrects robots.txt and sitemap.xml.
-- Includes the Google Search Console HTML verification file supplied for this site.
-- Preserves the current homepage, styles and first-stage auth/public-data scaffolding.
+YOUR EXISTING PUBLIC FRONTEND SETTINGS
+Supabase URL: https://oxlbtmmthdctmjqkjdom.supabase.co
+GitHub repository: https://github.com/jawladou10-web/-findit-gambia
+GitHub Pages URL: https://jawladou10-web.github.io/-findit-gambia/
 
-UPLOAD INSTRUCTIONS
-1. Keep a backup of the current GitHub repository contents.
-2. Extract this ZIP on your device.
-3. Upload the extracted files into the ROOT of the existing repository (not the ZIP file).
-4. Choose to replace files with the same names.
-5. Commit the changes to the main branch and wait for GitHub Pages to finish deploying.
-6. Open the live site above and check that it loads.
+The public publishable key is in js/config.js. A publishable key is intended for browser use. NEVER add a service-role key, database password or payment-provider secret to js/config.js, HTML, GitHub Pages or any other frontend file.
 
-IMPORTANT
-This package is a connected frontend foundation, NOT a completed production marketplace. Existing customer authentication and basic public reads are included. Supplier onboarding/approval, product management, private image signed URLs, enquiries, quotations, orders, payment processing, reviews, wishlists, notifications, advertising operations, subscriptions and full admin tools remain to be implemented and tested.
+BEFORE YOU APPLY THE DATABASE MIGRATION
+1. Open Supabase Dashboard > SQL Editor and create/download a database backup if available on your plan. At minimum, export the current schema and keep a copy of your current SQL definitions.
+2. Read docs/SECURITY-AND-DATABASE.md.
+3. Review both SQL files in `supabase/migrations/` in timestamp order.
+4. Run them in a staging/backup environment first. Do not run them blindly on the live project.
+5. If you already applied the earlier ZIP's `202612110001_existing_schema_completion.sql`, run only the new corrective migration `202612120001_security_and_schema_corrections.sql`.
+6. If this is a fresh install of this corrected package, run `202612110001_existing_schema_completion.sql` first, then `202612120001_security_and_schema_corrections.sql`.
+7. If any SQL statement fails, stop and keep the error message. Do not delete existing objects to force the migration through.
 
-Only the public Supabase publishable key is included in app.js. Never add a secret key, service_role key, database password or privileged credential to GitHub.
+MIGRATION ORDER
+Fresh corrected-package install: run in this exact order:
+1. `supabase/migrations/202612110001_existing_schema_completion.sql`
+2. `supabase/migrations/202612120001_security_and_schema_corrections.sql`
 
-Supplier plan prices shown in the current design are illustrative and are not active offers.
+If you already applied the previous package's first migration, run only step 2. The second migration corrects notification types, anonymous policy expressions, product column grants, service-role grants and payment-refund reconciliation.
+
+It assumes your supplied handover matches the live schema, including public.is_admin(), the existing triggers, the listed column names and the private product-images bucket.
+
+EDGE FUNCTIONS TO DEPLOY
+- admin-operations (JWT verification ON)
+- ad-event (JWT verification OFF; endpoint validates campaign state and deduplicates events)
+- product-image-url (JWT verification OFF; returns short-lived signed URLs only for public eligible product images)
+- payment-webhook (JWT verification OFF; intentionally returns 503 until a real provider adapter is implemented)
+
+Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY as Supabase Edge Function secrets for admin-operations, ad-event and product-image-url. The payment-webhook function does not need a service-role key in this disabled state. Never put these secrets in GitHub or in the frontend.
+
+PAYMENTS
+Manual bank-transfer/mobile-money/reference submission is supported as a pending payment record. Only an administrator can confirm it after independently verifying receipt. No mobile-money or bank gateway has been integrated or tested. The payment-webhook is deliberately fail-closed. A payment marked `refunded` is an administrator's ledger reconciliation after the actual external refund has been completed and independently checked; this package does not transfer funds. Order refunds are blocked once fulfilment has reached processing/shipped/delivered; those cases require manual dispute resolution.
+
+GITHUB PAGES
+Upload the extracted application contents to the repository root, preserving folders. Do not upload the ZIP as the website itself. The package includes a GitHub Actions unpack workflow, but for the first iPhone upload you must bootstrap that workflow using the instructions in COMPLETE-SETUP-GUIDE.txt.
+
+TESTING
+JavaScript syntax, HTML parsing, CSS brace balance and ZIP integrity were checked in the build environment. No live Supabase SQL execution, Edge Function deployment, browser end-to-end test, payment test or real GitHub Pages deployment was performed here. Complete tests/SMOKE-TESTS.md after deployment.
