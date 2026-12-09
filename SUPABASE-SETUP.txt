@@ -1,44 +1,57 @@
-SUPABASE CONNECTION NOTES
+FINDIT GAMBIA — SUPABASE CONFIGURATION & SCHEMA NOTES
 
-Project setup values:
-- Project name: findit-gambia
-- Database schema already created in the user's Supabase project.
-- Product image bucket: product-images (private)
-- Product image bucket currently accepts JPEG, PNG and WebP up to 5 MB.
+CONNECTION DETAILS (CONFIGURED IN app.js)
+- Project URL: https://oxlbtmmthdctmjqkjdom.supabase.co
+- Public Publishable Key: sb_publishable_tysmtvVQ2Mp5UUKAXMSwXQ_9qlvTmsu
+- Client Library: @supabase/supabase-js@2 (loaded in index.html)
 
-Frontend configuration:
-1. In Supabase Dashboard, open Project Settings → API.
-2. Copy the Project URL.
-3. Copy the public anon/publishable key (not a secret/service_role key).
-4. In app.js, replace the two PASTE_... strings with those values.
-5. Commit the updated app.js to GitHub.
+SECURITY & KEY HYGIENE
+- Browser-side code uses ONLY the public publishable key.
+- Do NOT put any Supabase secret key, service_role key, or database password in GitHub or browser files.
+- A previously exposed secret key has been excluded and must never be reused.
 
-TABLES USED BY THIS STARTER
-- categories: id, name, is_active
-- products: id, business_id, category_id, product_name, description, price, currency, image_urls, is_active, created_at
-- businesses: id, owner_id, business_name, city, business_type, verification_status, is_active
-- profiles: id, full_name, phone, account_role
+EXISTING DATABASE FOUNDATION (14 TABLES)
+1. profiles
+2. businesses
+3. categories
+4. products
+5. enquiries
+6. quotations
+7. orders
+8. reviews
+9. wishlists
+10. notifications
+11. ad_campaigns
+12. admin_users
+13. platform_settings
+14. admin_activity_logs
 
-IMPORTANT SCHEMA / SECURITY NOTES
-- Public product reads require an appropriate SELECT RLS policy for active products and the related public business/category records. Confirm this before expecting products to appear.
-- Public supplier reads require an appropriate SELECT RLS policy for active, verified businesses.
-- The app uses Supabase Auth signUp/signInWithPassword. Email confirmation may need to be completed before a session is available.
-- The app attempts to upsert a profile only when sign-up immediately returns a session. The existing on_auth_user_created trigger is intended to create profiles. Verify this with a real test account.
-- The app does NOT set account_role to admin. Never let a public registration form assign admin privileges.
-- Supplier sign-up currently records the requested role in auth user metadata only. It does not create a business row or grant supplier privileges. Supplier onboarding must be implemented through a secure, RLS-protected flow and admin verification.
-- Do not enable public INSERT/UPDATE/DELETE policies on businesses/products just to make the UI work. Policies must enforce owner identity, business active/verified status, and admin controls.
-- Private Storage objects cannot be displayed with ordinary public URLs. A server-side signed URL flow or carefully reviewed public-read policy is required.
-- Do not put service_role or secret keys in browser code.
+Existing backend objects already configured in Supabase (do not recreate unnecessarily):
+- Row Level Security (RLS) enabled with policies across all 14 tables
+- Admin verification helper function
+- New-user profile creation trigger
+- Updated-at timestamp triggers
+- Foreign keys and indexes
+- Private Storage bucket: product-images (with 4 Storage policies for verified suppliers)
 
-NOT YET IMPLEMENTED
-Supplier onboarding and verification; supplier product create/edit/archive; image upload and signed image delivery; customer enquiry submission and supplier responses; quotations; secure order creation and lifecycle; payment integration and reconciliation; reviews moderation; wishlists; notifications; advertising approval and billing; subscriptions; admin dashboard; analytics; legal pages; backups; monitoring; rate limiting; security headers; automated tests and production review.
+TABLES & COLUMNS CURRENTLY QUERIED BY app.js
+1. categories
+   - Columns: id, name, is_active
+   - Query: .select("id,name").eq("is_active", true).order("name")
+2. products
+   - Columns: id, business_id, category_id, product_name, description, price, currency, image_urls, is_active, created_at
+   - Relationships: businesses(business_name), categories(name)
+   - Query: .select("id,business_id,category_id,product_name,description,price,currency,image_urls,businesses(business_name),categories(name)").eq("is_active", true).order("created_at", { ascending: false }).limit(24)
+3. businesses
+   - Columns: id, owner_id, business_name, city, business_type, verification_status, is_active
+   - Public directory query: .select("id,business_name,city,business_type").eq("is_active", true).eq("verification_status", "verified").order("business_name").limit(9)
+   - Owner lookup query: .select("*").eq("owner_id", currentUser.id).maybeSingle()
+4. profiles
+   - Columns: id, full_name, phone, account_role
+   - Queries: .select("*").eq("id", currentUser.id).maybeSingle() and .upsert({ id, full_name, phone }, { onConflict: "id" })
 
-The current UI displays indicative package prices from the design concept. These are not active offers and should be confirmed by the platform owner before publication.
-
-GOOGLE / SEARCH ENGINE NOTES
-The homepage now includes baseline SEO metadata, canonical URL, social-sharing metadata, basic Organization JSON-LD, robots.txt and sitemap.xml.
-Google Search Console is NOT verified. The meta content is a placeholder. Replace it only with the unique token issued by Google Search Console, then publish and verify. Submit sitemap.xml after verification.
-Google Analytics is not installed; no measurement ID was supplied. Do not insert a guessed ID.
-
-RELEASE STATUS
-This package is a frontend foundation. It is not yet a production marketplace. Each workflow must be implemented against the existing RLS policies and tested with real customer, supplier, and admin accounts before launch.
+IMPORTANT IMPLEMENTATION NOTES FOR NEXT STAGES
+- Public Reads & RLS: Public product and supplier grids depend on your existing RLS SELECT policies allowing anonymous/authenticated reads on active categories, active products, and active verified businesses.
+- Private Storage Bucket (product-images): Because product-images is a private bucket, raw storage paths in image_urls will not load via public URLs. When implementing product creation and listing display, upload files to product-images using the verified supplier Storage policies and render images via createSignedUrl(...) (or a controlled public-read strategy if later approved).
+- Authentication & Roles: Registration passes full_name, phone, and requested_role in auth user metadata and upserts profiles when a session is immediately returned. Public registration never sets account_role to admin. Supplier business creation in the businesses table and verification workflow must be wired in a subsequent step.
+- Live Connection Verification: Configuration values are saved in app.js, but live end-to-end browser testing against Supabase must be performed after deploying to GitHub Pages (or serving over HTTP/HTTPS).

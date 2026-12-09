@@ -1,7 +1,7 @@
 /* FindIt Gambia — Supabase-connected starter frontend.
-   Replace the two configuration values below before using authentication/data features. */
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY_HERE";
+   Configured with the public Supabase project URL and browser-safe publishable key only. */
+const SUPABASE_URL = "https://oxlbtmmthdctmjqkjdom.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_tysmtvVQ2Mp5UUKAXMSwXQ_9qlvTmsu";
 const isConfigured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const db = isConfigured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 

@@ -1,31 +1,39 @@
-FINDIT GAMBIA — GOOGLE SEARCH CONSOLE SETUP
+FINDIT GAMBIA — GOOGLE SEARCH CONSOLE SETUP & STATUS CHECK
 
-Important: Google Search Console is NOT connected or verified yet.
-A verification token/file is unique to the Google account/property owner. It cannot be truthfully generated in advance.
+LIVE WEBSITE & SITEMAP URLS
+- Live Website URL: https://jawladodou10-web.github.io/-findit-gambia/
+- Sitemap URL: https://jawladodou10-web.github.io/-findit-gambia/sitemap.xml
+- Robots URL: https://jawladodou10-web.github.io/-findit-gambia/robots.txt
+- Verification File URL: https://jawladodou10-web.github.io/-findit-gambia/google9ec5232953c2456a.html
 
-Current site URL:
-https://jawladodou10-web.github.io/findit-gambia/
+INCLUDED SEARCH CONSOLE FILES
+1. google9ec5232953c2456a.html
+   - Exact required content: google-site-verification: google9ec5232953c2456a.html
+   - Keep this file in the repository root without altering its filename or contents.
+2. robots.txt
+   - Allows all crawlers (User-agent: * / Allow: /) and declares:
+     Sitemap: https://jawladodou10-web.github.io/-findit-gambia/sitemap.xml
+3. sitemap.xml
+   - Valid UTF-8 XML sitemap containing the homepage URL:
+     https://jawladodou10-web.github.io/-findit-gambia/
+   - Additional public pages (such as product or supplier detail pages) can be added as they are built.
 
-What this package includes:
-- SEO title and description
-- Canonical URL
-- Open Graph / social sharing metadata
-- Basic Organization structured data
-- robots.txt
-- sitemap.xml
-- A clearly marked meta verification placeholder in index.html
+HOW TO CHECK VERIFICATION AND SITEMAP STATUS
+1. After uploading this package to the root of your GitHub repository and waiting for GitHub Pages to finish deploying, open these URLs in your browser to confirm they load properly:
+   - https://jawladodou10-web.github.io/-findit-gambia/google9ec5232953c2456a.html
+   - https://jawladodou10-web.github.io/-findit-gambia/robots.txt
+   - https://jawladodou10-web.github.io/-findit-gambia/sitemap.xml
+2. Open Google Search Console (https://search.google.com/search-console) and select your URL-prefix property:
+   https://jawladodou10-web.github.io/-findit-gambia/
+3. Check Verification Status:
+   - Go to Settings -> Ownership verification.
+   - Confirm that the HTML file method (google9ec5232953c2456a.html) shows as Verified. If re-verification is ever prompted, click Verify while the file is live in the repository root.
+4. Check Sitemap Status:
+   - Go to Indexing -> Sitemaps in the left sidebar.
+   - Verify that sitemap.xml is listed under Submitted sitemaps with Status "Success" and 1 discovered URL.
+   - If you previously submitted a sitemap without the hyphen, remove the old entry and ensure https://jawladodou10-web.github.io/-findit-gambia/sitemap.xml is submitted.
+5. Check URL Inspection:
+   - Paste https://jawladodou10-web.github.io/-findit-gambia/ into the top URL Inspection bar to view crawl status, canonical URL recognition, and indexing eligibility.
 
-To finish Search Console verification:
-1. Open Google Search Console and add the exact website URL above as a URL-prefix property.
-2. Choose the HTML tag verification method.
-3. Google will show a meta tag with a unique content value.
-4. Open index.html and replace REPLACE_WITH_GOOGLE_VERIFICATION_TOKEN with the exact value Google provides. Do not copy the whole tag into the content field.
-5. Commit and publish the updated index.html to GitHub Pages.
-6. Return to Search Console and press Verify.
-7. After verification, submit:
-   https://jawladodou10-web.github.io/findit-gambia/sitemap.xml
-
-Alternative:
-Google may offer an HTML file. If so, download the exact file Google supplies and upload it unchanged to the repository root. Do not rename it.
-
-This package does NOT claim that the site is already verified, indexed, or ranking in Google.
+ANALYTICS NOTE
+- No Google Analytics (GA4) Measurement ID has been added because none was supplied. Do not add placeholder tracking IDs.
