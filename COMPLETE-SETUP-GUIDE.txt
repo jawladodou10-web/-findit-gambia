@@ -4,7 +4,7 @@ PART A — KEEP YOUR EXISTING PROJECT SAFE
 1. Do not create another Supabase project.
 2. Keep your current GitHub repository and Supabase project.
 3. Before changing the database, create a backup/export of the current schema and data using the options available in your Supabase plan.
-4. The migrations are additive. They do not drop/rename the 14 existing tables. They add only supporting records for genuinely missing business processes. A second corrective migration is included for safe application even if the earlier package's first migration was already applied.
+4. The new migration is additive. It does not drop/rename the 14 existing tables. It does create a few additional tables for genuinely missing business records.
 5. Do not run the migration on production until it has been reviewed and tested against a backup/staging copy.
 
 PART B — UPLOAD THE WEBSITE USING AN IPHONE
@@ -64,15 +64,15 @@ PART C — GITHUB PAGES
 5. Visit https://jawladou10-web.github.io/-findit-gambia/ .
 6. If you see an old page, refresh after deployment or clear the Safari site cache.
 
-PART D — SUPABASE DATABASE MIGRATIONS
+PART D — SUPABASE DATABASE MIGRATION
 1. Open https://supabase.com/dashboard and choose your existing `findit-gambia` project.
 2. Open SQL Editor > New query.
-3. If you have NOT applied the previous package migration, run `202612110001_existing_schema_completion.sql` first.
-4. Then run `202612120001_security_and_schema_corrections.sql`. If you already applied the previous package's first migration, run only the second corrective migration.
-5. Copy and run each complete SQL file separately, in the order above. Review it first and test on a staging/backup database. This environment did not execute either migration against your live database.
-6. Confirm that the supporting tables exist, `categories.parent_id` and product specification fields exist, and the notification values are among `enquiry`, `quotation`, `order`, `payment`, `verification`, `account`, `announcement`, `system`.
-7. Confirm the original 14 tables, triggers, policies and functions still exist. Confirm `ad_event_dedup` has no anon/authenticated access and service_role has the limited access required by the Edge Functions.
-8. If SQL fails, do not delete old tables/policies. Save the exact error and stop for diagnosis.
+3. Open the ZIP's `supabase/migrations/202612110001_existing_schema_completion.sql` in Files or a text editor. Copy the full SQL text.
+4. Paste it into the SQL Editor. Review it before running.
+5. Run it first on a staging/backup database. This environment did not execute it against your live database.
+6. Confirm that the migration created supplier_applications, payment_records, subscription_plans, supplier_subscriptions, support_tickets and ad_event_dedup, and added parent_id to categories and product specification fields.
+7. Confirm the original 14 tables, triggers, policies and functions still exist.
+8. If the SQL fails, do not delete old tables/policies. Save the exact error and stop for diagnosis.
 
 PART E — EDGE FUNCTIONS
 Deploy each folder in `supabase/functions/` as an Edge Function with the exact folder name:
@@ -103,7 +103,7 @@ PART H — ADMINISTRATOR ACCESS
 The existing public.is_admin() function and admin_users table remain authoritative. An account is not an administrator just because profiles.account_role says admin or user metadata contains a role. Keep at least two trusted administrators if possible. Use the admin-operations function to grant/revoke an admin and suspend/reactivate Auth users.
 
 PART I — PAYMENTS
-The current build supports payment reference submission for orders, subscriptions and campaigns. Records remain pending. An administrator must independently check bank/mobile-money receipt and then confirm the record in the admin dashboard. No gateway is activated. A `refunded` status is only a ledger record after the external refund has actually been completed and verified; no funds are transferred by this application. Order refunds are automatically reconciled only before fulfilment (pending/confirmed); later-stage orders require manual dispute resolution. Do not claim a payment was successful until the funds are independently confirmed.
+The current build supports payment reference submission for orders, subscriptions and campaigns. Records remain pending. An administrator must independently check bank/mobile-money receipt and then confirm the record in the admin dashboard. No gateway is activated. Do not claim a payment was successful until the funds are independently confirmed.
 
 PART J — TEST
 Use tests/SMOKE-TESTS.md and docs/RELEASE-AND-TEST-CHECKLIST.md. Test using separate customer, supplier and existing admin accounts. Do not test destructive operations on live customer data.

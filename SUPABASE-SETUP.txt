@@ -4,12 +4,8 @@ Existing project: findit-gambia
 URL: https://oxlbtmmthdctmjqkjdom.supabase.co
 Frontend key: stored in js/config.js (publishable key only)
 
-Migrations to apply after backup/staging review:
-Fresh setup: run in timestamp order:
-1. supabase/migrations/202612110001_existing_schema_completion.sql
-2. supabase/migrations/202612120001_security_and_schema_corrections.sql
-
-If the earlier master ZIP migration was already applied, run only migration 2. It is specifically designed to correct the earlier notification types, anonymous policy expressions, product grants, refund reconciliation and advertising-event access.
+Migration to apply after backup/staging review:
+supabase/migrations/202612110001_existing_schema_completion.sql
 
 This migration assumes the exact schema in the supplied handover. It uses existing core tables and existing public.is_admin(). It does not create a parallel marketplace_products/orders/enquiries/quotations/reviews/wishlists system.
 
@@ -37,7 +33,7 @@ RPCs include:
 - findit_submit_payment
 - findit_admin_review_payment
 - findit_admin_review_campaign
-- findit_record_ad_event(p_campaign_id, p_event, p_event_hash) (service-role only; atomic dedup + counter transaction)
+- findit_record_ad_event (service-role only)
 - findit_submit_support_ticket
 - findit_submit_review
 - findit_request_subscription
@@ -50,7 +46,7 @@ RPCs include:
 
 Edge Functions:
 1. admin-operations: checks the caller's UUID against existing public.admin_users using a service-side lookup; can suspend/reactivate Auth users and grant/revoke admin access.
-2. ad-event: validates approved campaign dates and active verified supplier, deduplicates campaign/event/IP/browser counts in a 10-minute window and calls the service-role-only atomic SQL RPC. It does not directly access ad_event_dedup; the RPC writes the private table and increments counters in one transaction.
+2. ad-event: validates approved campaign dates and active verified supplier, deduplicates campaign/event/IP/browser counts in a 10-minute window, then invokes a service-only SQL counter function.
 3. product-image-url: checks the product is active and its business verified/active before generating a short-lived signed URL from the private bucket.
 4. payment-webhook: deliberately returns 503 until a real payment provider is selected and cryptographic webhook verification is implemented.
 
@@ -62,6 +58,11 @@ Do not add service-role credentials to the frontend or repository. payment-webho
 
 Payment provider: not selected. Manual bank transfer/mobile money references can be submitted, but an administrator must independently reconcile them. A bank account, mobile-money provider, webhook signature algorithm, merchant account and provider credentials are external dependencies.
 
-The migrations grant service_role the limited table/column privileges required by admin-operations and the read/sign operations required by ad-event and product-image-url. The service role has no direct access to ad_event_dedup; only the atomic RPC is executable by service_role. The private product-images bucket remains private.
-
 Before live migration, verify exact table grants, existing policies and triggers in the target project. The handover was supplied as text and was not independently introspected against the live project during this build.
+
+
+CORRECTED MIGRATION ORDER
+Fresh setup after backup/staging review:
+1. supabase/migrations/202612110001_existing_schema_completion.sql
+2. supabase/migrations/202612120001_security_and_schema_corrections.sql
+If migration 1 was already applied, apply migration 2 only. Do not delete or recreate the existing Supabase project or core tables. The payment webhook remains fail-closed until a real provider and verified adapter are configured. Neither migration has been run against the live project.

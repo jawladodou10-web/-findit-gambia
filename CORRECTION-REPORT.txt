@@ -1,0 +1,19 @@
+FINDIT GAMBIA — CORRECTED MASTER PACKAGE
+
+Based on the uploaded FindIt-Gambia-Complete-Transformation-Master-Package(2).zip.
+
+Included:
+- Corrected notification_type literals in migration 1.
+- Separated anonymous subscription and advertising policies from admin is_admin() calls.
+- Added migration 2 with corrected NULL validation, atomic ad-event RPC, product grants, payment review and quotation expiry handling.
+- Adjusted product editing so business_id is supplied only on INSERT.
+- Updated frontend handling for expired quotation acceptance.
+- Added migration-order and deployment caution documentation.
+
+Not performed:
+- No SQL executed against live Supabase.
+- No Edge Functions deployed.
+- No live customer/supplier/admin integration tests.
+- No payment provider configured; payment-webhook remains fail-closed.
+
+This package still requires staging/backup validation and independent technical review before production.
