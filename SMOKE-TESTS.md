@@ -78,21 +78,3 @@ Run these only on staging or with test accounts and test data. Never use real pa
 - [ ] A review for a non-delivered or another customer's order is rejected.
 
 Record each test as PASS/FAIL with date, account type and relevant Supabase log/error. Do not mark a test passed solely because the UI displayed a toast.
-
-## Corrective security checks for the updated master ZIP
-
-- [ ] Confirm every notification created by SQL uses only: `enquiry`, `quotation`, `order`, `payment`, `verification`, `account`, `announcement`, `system`.
-- [ ] As anonymous user, read active subscription plans; confirm the query does not depend on `is_admin()` and inactive plans are not exposed.
-- [ ] As anonymous user, read approved campaign listings; confirm campaigns from inactive/unverified businesses are not visible.
-- [ ] As authenticated admin, confirm the existing `is_admin()`/`admin_users` path still permits appropriate campaign oversight.
-- [ ] As verified supplier, insert and edit product `specifications` and `sku`; confirm product edit requests do not send `business_id` and cannot change ownership.
-- [ ] Confirm anon/authenticated roles cannot read, insert or modify `ad_event_dedup` directly.
-- [ ] Invoke `ad-event` repeatedly within the same 10-minute campaign/event/browser bucket; confirm only one counter increment occurs. Confirm the atomic RPC is executable only by service_role.
-- [ ] Confirm product-image-url can create a short-lived signed URL for an eligible product image from the private `product-images` bucket, but not for an unlisted path or ineligible supplier.
-- [ ] Confirm service_role can perform only the specific admin-operation, campaign/product-read, and private Storage operations required by the Edge Functions.
-- [ ] Test payment refund reconciliation for a confirmed pending/confirmed order: order becomes cancelled and stock is restored exactly once.
-- [ ] Test refund on an already-cancelled order: stock is not restored a second time.
-- [ ] Test refund on processing/shipped/delivered order: operation is rejected and payment remains confirmed.
-- [ ] Test subscription refund: related subscription becomes cancelled.
-- [ ] Test advertising refund: related campaign becomes paused.
-- [ ] Confirm the `refunded` status is recorded only after an actual external refund is completed and independently verified; no gateway or money transfer is provided by this package.

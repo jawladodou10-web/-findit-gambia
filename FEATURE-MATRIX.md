@@ -30,27 +30,19 @@ Status labels:
 | Category/subcategory management | Implemented in source; needs live verification | Additive `categories.parent_id`; admin RPC. |
 | Platform settings | Implemented in source; needs live verification | Admin RPC supports JSON settings updates. |
 | Advertising campaign application and review | Implemented in source; needs live verification | Uses existing `ad_campaigns`; supplier campaign creation validates product ownership; admin approval requires a confirmed campaign payment; public visibility has an additional restrictive verified-business guard. |
-| Advertising impression/click counts | Implemented in source; needs live verification | Public browser calls Edge Function; service-role-only atomic deduplication/counter RPC; the Edge Function has no direct dedup-table access. This reduces repeated counting but is not a full bot/fraud detection system. |
+| Advertising impression/click counts | Implemented in source; needs live verification | Public browser calls Edge Function; service-side dedup table and service-role-only counter function. This reduces repeated counting but is not a full bot/fraud detection system. |
 | Subscription plans and requests | Implemented in source; needs live verification | New configurable plans/subscriptions; all seeded prices are zero placeholders, not commercial prices. Admin can configure plans and activate requests. |
 | Manual payment references | Implemented in source; needs live verification | Order/subscription/ad payment references remain pending until admin review. Amounts are validated against related records. |
 | Mobile-money or bank gateway | Not activated | No provider was specified; merchant account, credentials and provider-specific webhook signature validation are required. |
 | Payment webhook | Intentionally fail-closed | `payment-webhook` returns 503; it cannot confirm payments. |
 | Payment proof file upload | Not included | Existing private product bucket is not reused for financial documents. A separate private payment-proof bucket and policy need design/approval. |
-| Refund reconciliation | Partially implemented; needs live verification | Only confirmed payments can be marked refunded. Related orders are cancelled and inventory restored once only before fulfilment; processing/shipped/delivered orders require manual dispute handling. Subscription refunds cancel the related subscription; advertising refunds pause the campaign. The admin interface requires an external refund confirmation/reference before recording the ledger status. This is a reconciliation only: the application does not transfer money or call a bank/mobile-money refund API. |
+| Refund execution | Not integrated | Payment record status supports `refunded`; actual money return must be handled through the chosen provider/bank and reconciled separately. |
 | Customer account ban UI | Partial | Edge Function can suspend/reactivate by Auth user UUID; admin UI asks for the UUID rather than providing a full searchable customer directory. |
 | Full admin permission tiers | Partial | Existing `admin_users` membership is authoritative; current model has no super-admin/role-permission granularity. |
 | Full supplier storefront branding | Partial | Business profile text fields are editable; logo upload and storefront theme customization are not complete. |
 | Product image management | Partial | New images can be uploaded; UI does not yet offer per-image removal/reordering or comprehensive image gallery management. |
 | Full analytics/report exports | Not included | Current dashboards show operational counts and delivered order value, not a full BI/reporting suite. |
 | Real-time messaging/chat | Not included | Enquiry and quotation records provide structured communication; no live chat service is integrated. |
-
-## Corrective hardening included in the updated package
-
-- All notification inserts use only the existing allowed types: `enquiry`, `quotation`, `order`, `payment`, `verification`, `account`, `announcement`, `system`.
-- Anonymous subscription-plan and campaign policies no longer call the authenticated administrator function. Authenticated administrator visibility remains checked through `is_admin()`.
-- New product column grants are explicit; product edit requests no longer include protected `business_id`.
-- Edge Function service-role table/column and private Storage permissions are explicit and limited to the functions' required operations.
-- Payment refund state changes reconcile the related order/subscription/campaign in the same transaction and do not claim to execute a bank/mobile-money refund.
 
 ## Why these additional tables exist
 

@@ -12,7 +12,7 @@ The package does not drop, rename, recreate or intentionally weaken any of the 1
 
 ## Additive database objects
 
-See `supabase/migrations/202612110001_existing_schema_completion.sql` and the follow-up `202612120001_security_and_schema_corrections.sql`. Apply in timestamp order on a fresh setup; if the previous package migration was already applied, apply the corrective migration only. New tables exist only for concepts absent from the supplied model: supplier applications, payment ledger/reconciliation, subscription plans/subscriptions, support tickets and advertising event deduplication. Category hierarchy and product specifications are additive columns.
+See `supabase/migrations/202612110001_existing_schema_completion.sql`. New tables exist only for concepts absent from the supplied model: supplier applications, payment ledger/reconciliation, subscription plans/subscriptions, support tickets and advertising event deduplication. Category hierarchy and product specifications are additive columns.
 
 ## Administrator authorization
 
@@ -30,7 +30,7 @@ See `supabase/migrations/202612110001_existing_schema_completion.sql` and the fo
 - Order creation checks the accepted quotation and customer ownership, calculates subtotal from quote unit price × quantity, and generates the unique order number on the server.
 - Supplier order progression checks the business owner and allowed state transition.
 - Payment submission checks ownership and exact related amount; records remain pending.
-- Payment confirmation/refund/rejection is an administrator RPC and writes an audit log. Refund reconciliation is transactional: only confirmed payments can be marked refunded; order refunds cancel pending/confirmed orders and restore the deducted stock once, already-cancelled orders are not credited again, later fulfilment states are blocked for manual dispute handling, subscription refunds cancel the related subscription, and advertising refunds pause the related campaign. The admin interface requires an external refund reference; the `refunded` ledger state does not send money. An administrator must complete and independently verify the external refund first.
+- Payment confirmation/refund/rejection is an administrator RPC and writes an audit log.
 - Review submission checks that the authenticated customer owns a delivered order.
 - Support tickets are submitted through a trusted RPC.
 
@@ -38,24 +38,24 @@ See `supabase/migrations/202612110001_existing_schema_completion.sql` and the fo
 
 RLS is enabled on every new table. New client-side policies are limited to owner/admin reads and public active-plan reads. Payment records, supplier approvals, subscriptions and support tickets do not receive broad client insert/update/delete policies. Trusted RPCs perform writes.
 
-The migrations add restrictive SELECT guards on `ad_campaigns`: anonymous users are checked only against the active/verified business condition and never execute `is_admin()`; authenticated users can additionally see records through the existing `is_admin()` authorization. The public subscription-plan policy reads active plans only and does not call `is_admin()`; a separate authenticated-only policy lets existing admins view inactive plans for management. These migration-owned policies are recreated by the corrective migration; unrelated existing policies are preserved.
+The migration adds a restrictive public SELECT guard on `ad_campaigns` so the campaign's business must still be active and verified. It does not replace existing policies. Verify how this restrictive policy combines with the actual existing campaign policies on staging.
 
-The SQL does not rewrite broad existing grants. It explicitly adds authenticated column-level INSERT/UPDATE grants only for the new product fields (`specifications`, `sku`, `availability_status`) and `image_urls` update required by the upload workflow. The product edit payload omits protected `business_id`; only product creation supplies it, with the existing trigger and RLS ownership checks still authoritative. The Edge Function service role receives narrowly scoped table/column grants for admin operations, campaign/product reads, and private Storage metadata reads. The Edge Function has no direct privilege on `ad_event_dedup`; the service-role-only SECURITY DEFINER RPC performs the dedup insert and counter increment atomically. No anon/authenticated grants are added to `ad_event_dedup` or private storage. Confirm existing table/column grants on staging; do not solve a permission error by granting `ALL` to anon/authenticated.
+The SQL does not attempt to rewrite all existing table grants or column-level grants because their exact live state must be inspected. Confirm them with Supabase SQL queries and preserve the existing least-privilege design. Do not solve a permission error by granting `ALL` to anon/authenticated.
 
 ## Private product storage
 
 - Retains private bucket `product-images`.
 - Browser uploads only JPEG/PNG/WebP up to 5 MB under `<business UUID>/<product UUID>/<file>`.
 - Existing folder ownership policies remain the upload/update/delete guard.
-- `product-image-url` uses a server-side secret to issue a 30-minute signed URL only when the file path is recorded in an active product and the associated business is active and verified. The service role has explicit SELECT permission on `products`, `businesses`, `storage.buckets` and `storage.objects` for these checks and signing operations.
+- `product-image-url` uses a server-side secret to issue a 30-minute signed URL only when the file path is recorded in an active product and the associated business is active and verified.
 - Do not make the bucket public to bypass signed URL failures.
 
 ## Advertising integrity
 
 - Public campaigns must be approved, within their date window, and linked to an active verified business. The admin approval RPC requires a confirmed payment record.
 - Public clients cannot update impression/click columns through the new design.
-- The atomic `findit_record_ad_event(p_campaign_id, p_event, p_event_hash)` RPC is executable only by `service_role`. A new trigger also forces supplier campaign submissions to pending and blocks non-admin changes to campaign approval fields or metrics, even if an older update grant exists.
-- `ad-event` validates the campaign and calls the service-role-only RPC. The RPC locks the campaign, inserts the deduplication hash, and increments the counter in one transaction. The Edge Function has no direct table access to `ad_event_dedup`. It limits repeated counts for the same campaign/event/network address/browser within a 10-minute bucket. This is basic abuse resistance, not enterprise bot detection; add WAF/rate-limiting and anomaly review before high-value advertising sales.
+- The `findit_record_ad_event` counter function is executable only by `service_role`. A new trigger also forces supplier campaign submissions to pending and blocks non-admin changes to campaign approval fields or metrics, even if an older update grant exists.
+- `ad-event` validates the campaign and inserts a deduplication hash before incrementing counters. It limits repeated counts for the same campaign/event/network address/browser within a 10-minute bucket. This is basic abuse resistance, not enterprise bot detection; add WAF/rate-limiting and anomaly review before high-value advertising sales.
 
 ## Payments
 

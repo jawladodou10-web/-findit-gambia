@@ -17,8 +17,10 @@ Deno.serve(async req=>{
     const ua=(req.headers.get('user-agent')||'unknown').slice(0,180);
     const bucket=Math.floor(Date.now()/600000); // one count per campaign/event/IP/browser per 10-minute window
     const eventHash=await sha256(`${campaign_id}|${event}|${ip}|${ua}|${bucket}`);
-    const {data:tracked,error:countError}=await db.rpc('findit_record_ad_event',{p_campaign_id:campaign_id,p_event:event,p_event_hash:eventHash});
+    const {error:dedupError}=await db.from('ad_event_dedup').insert({event_hash:eventHash,campaign_id,event_type:event});
+    if(dedupError){if(dedupError.code==='23505')return json({tracked:false,duplicate:true});throw dedupError;}
+    const {error:countError}=await db.rpc('findit_record_ad_event',{p_campaign_id:campaign_id,p_event:event});
     if(countError)throw countError;
-    return json({tracked:tracked===true,duplicate:tracked===false});
+    return json({tracked:true});
   }catch(e){console.error('ad-event error',e);return json({error:'Event could not be recorded'},500);}
 });

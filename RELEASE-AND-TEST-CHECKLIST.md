@@ -4,12 +4,10 @@
 
 - Previous ZIP inspected; old duplicate `marketplace_*` migration and old `app_metadata.platform_admin` review function removed from the new package.
 - Frontend JavaScript parsed with Node `--check`.
-- All four Edge Function TypeScript files parsed with TypeScript compiler using local Deno/remote-import declarations (this is a syntax check, not a Deno runtime or Supabase type integration test).
-- HTML parsed with Python `HTMLParser`; local HTML asset paths checked.
+- HTML parsed with Python `HTMLParser`.
 - CSS opening/closing brace counts checked.
-- Static script checked frontend RPC names/parameter keys against SQL definitions, allowed notification types, anonymous policy isolation, product column grants, service-role grants, ad-event RPC access and refund reconciliation branches.
 - Internal frontend module path `js/app.js` → `js/config.js` checked by static inspection.
-- Migrations reviewed for additive object names and absence of DROP TABLE / DROP TRIGGER / DROP FUNCTION. The corrective SQL recreates only the specifically named campaign policies introduced by the previous FindIt package, and leaves unrelated existing policies untouched.
+- Migration file reviewed for additive object names and absence of DROP TABLE / DROP POLICY / DROP TRIGGER statements.
 - ZIP integrity checked after packaging.
 
 These are static checks only. They do not prove live database compatibility or security.
@@ -17,7 +15,7 @@ These are static checks only. They do not prove live database compatibility or s
 ## Not performed from this environment
 
 - No live Supabase schema introspection.
-- No PostgreSQL SQL parser/server execution or migration execution against a Supabase database.
+- No SQL migration execution against a Supabase database.
 - No RLS test with real customer/supplier/admin JWTs.
 - No Edge Function deployment or invocation.
 - No GitHub repository write or GitHub Pages deployment.
