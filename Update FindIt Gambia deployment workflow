@@ -1,0 +1,75 @@
+The workflow file is being created repeatedly. The entries marked 4, 5, 6 and 7 are previous workflow commits or runs. Do not create another workflow file.
+
+Use only this existing path:
+
+.github/workflows/unpack-findit-master.yml
+
+Open the latest version, replace its entire contents with the YAML below, and commit it directly to main.
+
+name: Unpack FindIt Gambia consolidated release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: findit-release-deployment
+  cancel-in-progress: false
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Extract corrected release package
+        run: |
+          set -euo pipefail
+          ZIP="FindIt-Gambia-Final-Consolidated-Release-Corrected-Verified.zip"
+          if [ ! -f "$ZIP" ]; then
+            echo "Release ZIP not found at repository root: $ZIP"
+            echo "Files at repository root:"
+            ls -la
+            exit 1
+          fi
+          rm -rf /tmp/findit-release
+          mkdir -p /tmp/findit-release
+          unzip -q "$ZIP" -d /tmp/findit-release
+          if [ ! -f /tmp/findit-release/index.html ]; then
+            echo "index.html is missing from the release package root"
+            find /tmp/findit-release -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+          rsync -a \
+            --exclude="$ZIP" \
+            --exclude='.github/workflows/unpack-findit-master.yml' \
+            /tmp/findit-release/ ./
+      - name: Commit and push extracted application
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No application changes to commit."
+            exit 0
+          fi
+          git commit -m "Deploy FindIt Gambia consolidated release"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+
+Use this commit message:
+
+Update FindIt Gambia deployment workflow
+
+Use this description:
+
+Update the existing deployment workflow to use the exact verified release ZIP filename and synchronize with the latest main branch before pushing.
+
+Before running it, verify that the repository root contains this exact ZIP:
+
+FindIt-Gambia-Final-Consolidated-Release-Corrected-Verified.zip
+
+Do not create another workflow file.
