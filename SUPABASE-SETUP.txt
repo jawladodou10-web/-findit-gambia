@@ -1,0 +1,68 @@
+SUPABASE SETUP — FINDIT GAMBIA
+
+Existing project: findit-gambia
+URL: https://oxlbtmmthdctmjqkjdom.supabase.co
+Frontend key: stored in js/config.js (publishable key only)
+
+Migration to apply after backup/staging review:
+supabase/migrations/202612110001_existing_schema_completion.sql
+
+This migration assumes the exact schema in the supplied handover. It uses existing core tables and existing public.is_admin(). It does not create a parallel marketplace_products/orders/enquiries/quotations/reviews/wishlists system.
+
+New tables are limited to:
+- supplier_applications: supplier onboarding and review lifecycle
+- payment_records: payment references and administrator reconciliation
+- subscription_plans: configurable plan catalogue
+- supplier_subscriptions: supplier plan assignment and lifecycle
+- support_tickets: customer complaints/support cases
+- ad_event_dedup: server-only deduplication for advertising event tracking
+
+Additive columns:
+- categories.parent_id for hierarchy
+- products.specifications JSONB, sku and availability_status
+
+RPCs include:
+- findit_submit_supplier_application
+- findit_admin_review_supplier
+- findit_admin_review_existing_business
+- findit_supplier_create_quotation
+- findit_supplier_create_campaign
+- findit_accept_quotation
+- findit_create_order_from_quotation
+- findit_supplier_update_order_status
+- findit_submit_payment
+- findit_admin_review_payment
+- findit_admin_review_campaign
+- findit_record_ad_event (service-role only)
+- findit_submit_support_ticket
+- findit_submit_review
+- findit_request_subscription
+- findit_admin_set_plan
+- findit_admin_set_subscription
+- findit_admin_upsert_category
+- findit_admin_update_setting
+- findit_admin_review_review
+- findit_get_public_payment_instructions
+
+Edge Functions:
+1. admin-operations: checks the caller's UUID against existing public.admin_users using a service-side lookup; can suspend/reactivate Auth users and grant/revoke admin access.
+2. ad-event: validates approved campaign dates and active verified supplier, deduplicates campaign/event/IP/browser counts in a 10-minute window, then invokes a service-only SQL counter function.
+3. product-image-url: checks the product is active and its business verified/active before generating a short-lived signed URL from the private bucket.
+4. payment-webhook: deliberately returns 503 until a real payment provider is selected and cryptographic webhook verification is implemented.
+
+Required Edge Function secrets for admin-operations, ad-event and product-image-url:
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+
+Do not add service-role credentials to the frontend or repository. payment-webhook is disabled/fail-closed; no provider secret is required until a provider adapter is written and reviewed.
+
+Payment provider: not selected. Manual bank transfer/mobile money references can be submitted, but an administrator must independently reconcile them. A bank account, mobile-money provider, webhook signature algorithm, merchant account and provider credentials are external dependencies.
+
+Before live migration, verify exact table grants, existing policies and triggers in the target project. The handover was supplied as text and was not independently introspected against the live project during this build.
+
+
+CORRECTED MIGRATION ORDER
+Fresh setup after backup/staging review:
+1. supabase/migrations/202612110001_existing_schema_completion.sql
+2. supabase/migrations/202612120001_security_and_schema_corrections.sql
+If migration 1 was already applied, apply migration 2 only. Do not delete or recreate the existing Supabase project or core tables. The payment webhook remains fail-closed until a real provider and verified adapter are configured. Neither migration has been run against the live project.
