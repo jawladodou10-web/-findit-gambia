@@ -1,19 +1,25 @@
-FINDIT GAMBIA — CORRECTED MASTER PACKAGE
+FindIt Gambia — Reviewed Marketplace Package
 
-Based on the uploaded FindIt-Gambia-Complete-Transformation-Master-Package(2).zip.
+Base: FindIt-Gambia-Reviewed-Fixes.zip (the prior reviewed source package).
 
-Included:
-- Corrected notification_type literals in migration 1.
-- Separated anonymous subscription and advertising policies from admin is_admin() calls.
-- Added migration 2 with corrected NULL validation, atomic ad-event RPC, product grants, payment review and quotation expiry handling.
-- Adjusted product editing so business_id is supplied only on INSERT.
-- Updated frontend handling for expired quotation acceptance.
-- Added migration-order and deployment caution documentation.
+Changes in this package:
+1. Replaced symbol-only category cards with consistent, photographic product-category cards.
+2. Added eight original product-only category images (WebP): agriculture, automotive, beauty/personal care, building materials, electronics, fashion/clothing, food/beverages, and health/medical. No people or models are shown.
+3. Category images are platform assets and remain visible independently of supplier uploads. Supplier product images remain separate and are still loaded from product listings.
+4. Added responsive card styling, keyboard focus treatment, lazy loading, async decoding, and reduced-motion handling.
+5. Increased the header logo size and removed duplicate adjacent brand text because the supplied logo already contains the brand name and tagline.
+6. Aligned sitemap, robots and the ad-event/admin-operations Edge Function CORS origins with the live Pages origin reported by the owner: https://jawladodou10-web.github.io.
 
-Not performed:
-- No SQL executed against live Supabase.
-- No Edge Functions deployed.
-- No live customer/supplier/admin integration tests.
-- No payment provider configured; payment-webhook remains fail-closed.
+Previously reviewed fixes retained:
+- SITE_URL import used by registration flow.
+- Header logo asset reference and canonical URL.
+- Supplier workspace payment instructions fetch.
+- Registration and supplier-flow error handling.
 
-This package still requires staging/backup validation and independent technical review before production.
+Important deployment notes:
+- Static website files must be committed to the existing GitHub Pages source.
+- Changes to Supabase Edge Function CORS files require deploying those functions separately; uploading these source files to GitHub alone does not deploy them.
+- No SQL migrations were added, run, or changed by this package.
+- No Supabase data, settings, repository, or live site were modified by this package.
+- Registration, supplier application submission, category display and Edge Function calls still require live end-to-end verification after deployment.
+- Payment webhook remains intentionally fail-closed until a provider-specific verified adapter is configured.

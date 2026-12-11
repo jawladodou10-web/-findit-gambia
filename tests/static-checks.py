@@ -25,4 +25,19 @@ if 'marketplace_products' in sql or 'marketplace_orders' in sql: raise SystemExi
 if sql.count('$$')%2: raise SystemExit('Unbalanced SQL dollar-quoted blocks')
 for folder in ('admin-operations','ad-event','product-image-url','payment-webhook'):
     if not (root/'supabase'/'functions'/folder/'index.ts').exists(): raise SystemExit('Missing Edge Function '+folder)
+
+if 'SITE_URL' not in js.splitlines()[0]: raise SystemExit('SITE_URL must be imported because registration uses it')
+if 'findit_get_public_payment_instructions' not in js[js.find('async function renderSupplier'):js.find('async function renderSupplier')+2500]: raise SystemExit('Supplier workspace payment instructions query missing')
+html=(root/'index.html').read_text()
+if 'assets/findit-gambia-logo.jpg' not in html: raise SystemExit('Brand logo is not connected in the header')
+if 'https://jawladodou10-web.github.io/-findit-gambia/' not in html: raise SystemExit('Canonical URL does not match configured live site')
+
 print('Static checks passed: HTML local assets, CSS braces, config import, migration additive scan, SQL dollar quoting, Edge Function files.')
+
+# Category photography regression checks
+app = (root / 'js' / 'app.js').read_text()
+if 'categoryPhoto' not in app or 'category-media' not in app: raise SystemExit('Photographic category renderer missing')
+for image in ['agriculture','automotive','beauty-personal-care','building-materials','electronics','fashion-clothing','food-beverages','health-medical']:
+    if not (root / 'assets' / 'categories' / f'{image}.webp').is_file(): raise SystemExit(f'Missing category image: {image}')
+if 'jawladodou10-web.github.io' not in (root / 'robots.txt').read_text(): raise SystemExit('robots.txt origin mismatch')
+if 'jawladodou10-web.github.io' not in (root / 'sitemap.xml').read_text(): raise SystemExit('sitemap origin mismatch')
