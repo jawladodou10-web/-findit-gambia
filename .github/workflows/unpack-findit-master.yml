@@ -1,0 +1,55 @@
+name: Unpack FindIt Gambia consolidated release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract release package
+        run: |
+          set -euo pipefail
+
+          ZIP="FindIt-Gambia-Final-Consolidated-Release.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "Release ZIP not found: $ZIP"
+            exit 1
+          fi
+
+          mkdir -p /tmp/findit-release
+          unzip -q "$ZIP" -d /tmp/findit-release
+
+          if [ ! -f /tmp/findit-release/index.html ]; then
+            echo "index.html is missing from the release package"
+            exit 1
+          fi
+
+          rsync -a /tmp/findit-release/ ./
+
+          rm -f "$ZIP"
+
+      - name: Commit extracted website files
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          git reset -- .github/workflows/unpack-findit-master.yml
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Deploy FindIt Gambia consolidated release"
+            git push
+          else
+            echo "No application changes to commit."
+          fi
