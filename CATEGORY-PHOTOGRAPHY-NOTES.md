@@ -1,7 +1,7 @@
-FindIt Gambia — Category Photography
+# Category photography and navigation
 
-Eight original category still-life images were generated for this package and exported as optimized WebP files under assets/categories/. They show products and supplies only; no people or models appear. Category imagery is platform-owned presentation content and does not depend on supplier uploads. Supplier product photos remain separate and continue to come from each supplier listing.
+The marketplace displays 14 confirmed top-level categories supplied by the site owner: Agriculture, Automotive, Beauty and Personal Care, Building Materials, Electronics, Fashion and Clothing, Food and Beverages, Health and Medical Supplies, Home and Furniture, Industrial Equipment, Office Equipment, Phones and Accessories, Services, and Sports and Recreation.
 
-The category renderer maps common category names to the closest matching category photo. Unknown category names use a deterministic fallback from the eight-image set. If the database contains more than eight top-level categories, review the fallback mapping and add category-specific photos as needed.
+Each category has its own locally stored WebP photograph in `assets/categories/`. The renderer uses explicit name aliases rather than an index-based image fallback. Category cards navigate to the marketplace products section, select the matching database category, and show a notice naming the active category. The existing product query filters to active products from active, verified businesses; product cards display the supplier name and quotation action.
 
-Images are 960x720 WebP. Browser lazy-loading and async decoding are enabled.
+Images are generated category illustrations in photographic commercial-catalog style, showing products/equipment without people. The Services tile uses a business workspace scene. Product listing photographs uploaded by suppliers remain separate and are not modified.

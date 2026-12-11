@@ -1,25 +1,11 @@
-FindIt Gambia — Reviewed Marketplace Package
+FindIt Gambia Professional package – consolidated category and URL update
 
-Base: FindIt-Gambia-Reviewed-Fixes.zip (the prior reviewed source package).
+1. Replaced the previous eight-image category set with 14 individually mapped WebP category images matching the owner's confirmed category list.
+2. Removed index-based image fallback logic that could assign unrelated/repeated images to unmatched categories.
+3. Removed the 16-root-category display cap so all active top-level categories are rendered.
+4. Category-card selection filters the marketplace to the chosen category and displays a category-specific results notice. The product query continues to show active listings from active, verified suppliers; product cards expose supplier identity and quotation action.
+5. Corrected the live GitHub Pages origin in frontend configuration, canonical metadata, sitemap, robots, and the ad-event/admin-operations CORS origin to https://jawladodou10-web.github.io.
+6. Kept the existing Supabase project URL and publishable browser key. No service-role key or secret is added to frontend files.
+7. Preserved the existing migration files for reference only. Do not rerun previously applied migrations.
 
-Changes in this package:
-1. Replaced symbol-only category cards with consistent, photographic product-category cards.
-2. Added eight original product-only category images (WebP): agriculture, automotive, beauty/personal care, building materials, electronics, fashion/clothing, food/beverages, and health/medical. No people or models are shown.
-3. Category images are platform assets and remain visible independently of supplier uploads. Supplier product images remain separate and are still loaded from product listings.
-4. Added responsive card styling, keyboard focus treatment, lazy loading, async decoding, and reduced-motion handling.
-5. Increased the header logo size and removed duplicate adjacent brand text because the supplied logo already contains the brand name and tagline.
-6. Aligned sitemap, robots and the ad-event/admin-operations Edge Function CORS origins with the live Pages origin reported by the owner: https://jawladodou10-web.github.io.
-
-Previously reviewed fixes retained:
-- SITE_URL import used by registration flow.
-- Header logo asset reference and canonical URL.
-- Supplier workspace payment instructions fetch.
-- Registration and supplier-flow error handling.
-
-Important deployment notes:
-- Static website files must be committed to the existing GitHub Pages source.
-- Changes to Supabase Edge Function CORS files require deploying those functions separately; uploading these source files to GitHub alone does not deploy them.
-- No SQL migrations were added, run, or changed by this package.
-- No Supabase data, settings, repository, or live site were modified by this package.
-- Registration, supplier application submission, category display and Edge Function calls still require live end-to-end verification after deployment.
-- Payment webhook remains intentionally fail-closed until a provider-specific verified adapter is configured.
+Scope note: This package update does not deploy files, change Supabase settings, deploy Edge Functions, or prove live account email delivery. Registration, recovery, supplier submission, subscriptions, quotations, payment processing and admin permissions still require controlled end-to-end testing against the existing project. Payment webhook remains intentionally unavailable until a provider and signature-verification implementation are configured.

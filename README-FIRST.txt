@@ -5,7 +5,7 @@ This package is built to extend your existing Supabase project. It is not a new 
 YOUR EXISTING PUBLIC FRONTEND SETTINGS
 Supabase URL: https://oxlbtmmthdctmjqkjdom.supabase.co
 GitHub repository: https://github.com/jawladou10-web/-findit-gambia
-GitHub Pages URL: https://jawladou10-web.github.io/-findit-gambia/
+GitHub Pages URL: https://jawladodou10-web.github.io/-findit-gambia/
 
 The public publishable key is in js/config.js. A publishable key is intended for browser use. NEVER add a service-role key, database password or payment-provider secret to js/config.js, HTML, GitHub Pages or any other frontend file.
 

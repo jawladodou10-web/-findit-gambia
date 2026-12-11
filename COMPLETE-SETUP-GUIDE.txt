@@ -61,7 +61,7 @@ PART C — GITHUB PAGES
 2. Under Build and deployment, select Deploy from a branch.
 3. Select the default branch and `/ (root)` folder, then Save.
 4. Wait for the Pages deployment action to complete.
-5. Visit https://jawladou10-web.github.io/-findit-gambia/ .
+5. Visit https://jawladodou10-web.github.io/-findit-gambia/ .
 6. If you see an old page, refresh after deployment or clear the Safari site cache.
 
 PART D — SUPABASE DATABASE MIGRATION

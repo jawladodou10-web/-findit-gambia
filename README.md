@@ -22,7 +22,7 @@ This release rebuilds the previous starter around the 14 existing public tables 
 
 - Supabase URL: `https://oxlbtmmthdctmjqkjdom.supabase.co`
 - GitHub repository: `https://github.com/jawladou10-web/-findit-gambia`
-- GitHub Pages: `https://jawladou10-web.github.io/-findit-gambia/`
+- GitHub Pages: `https://jawladodou10-web.github.io/-findit-gambia/`
 - Browser config is in `js/config.js` and contains only the public publishable key.
 
 ## Architecture

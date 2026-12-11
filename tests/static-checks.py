@@ -37,7 +37,10 @@ print('Static checks passed: HTML local assets, CSS braces, config import, migra
 # Category photography regression checks
 app = (root / 'js' / 'app.js').read_text()
 if 'categoryPhoto' not in app or 'category-media' not in app: raise SystemExit('Photographic category renderer missing')
-for image in ['agriculture','automotive','beauty-personal-care','building-materials','electronics','fashion-clothing','food-beverages','health-medical']:
+for image in ['agriculture','automotive','beauty-personal-care','building-materials','electronics','fashion-clothing','food-beverages','health-medical-supplies','home-and-furniture','industrial-equipment','office-equipment','phones-and-accessories','services','sports-and-recreation']:
     if not (root / 'assets' / 'categories' / f'{image}.webp').is_file(): raise SystemExit(f'Missing category image: {image}')
 if 'jawladodou10-web.github.io' not in (root / 'robots.txt').read_text(): raise SystemExit('robots.txt origin mismatch')
 if 'jawladodou10-web.github.io' not in (root / 'sitemap.xml').read_text(): raise SystemExit('sitemap origin mismatch')
+
+if 'roots.slice(0,16)' in app: raise SystemExit('Category list still has a 16-item display cap')
+if 'categoryNotice' not in (root / 'index.html').read_text(): raise SystemExit('Category results notice missing')
