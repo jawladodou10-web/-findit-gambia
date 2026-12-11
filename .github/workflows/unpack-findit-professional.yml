@@ -1,0 +1,43 @@
+name: Unpack FindIt Gambia Professional Update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Extract professional update package
+        run: |
+          set -e
+
+          ZIP="FindIt-Gambia-Professional-Marketplace-Update-v2.zip"
+          test -f "$ZIP"
+
+          mkdir -p /tmp/findit-professional
+          unzip -q "$ZIP" -d /tmp/findit-professional
+
+          rsync -a --exclude='.github/' /tmp/findit-professional/ ./
+
+      - name: Commit extracted project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Apply FindIt Gambia professional marketplace update v2"
+            git push
+          else
+            echo "No file changes to commit."
+          fi
