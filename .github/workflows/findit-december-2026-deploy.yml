@@ -1,0 +1,59 @@
+name: GitHub Workflow
+
+on:
+workflow_dispatch:
+
+permissions:
+contents: write
+
+concurrency:
+group: findit-december-2026-deployment
+cancel-in-progress: false
+
+jobs:
+deploy:
+runs-on: ubuntu-latest
+
+steps:
+  - name: Check out main branch
+    uses: actions/checkout@v4
+    with:
+      ref: main
+      fetch-depth: 0
+  - name: Verify and extract release ZIP
+    run: |
+      set -euo pipefail
+      ZIP="FindIt-Gambia-Release-December-2026.zip"
+      if [ ! -f "$ZIP" ]; then
+        echo "ERROR: $ZIP was not found in the repository root."
+        ls -la
+        exit 1
+      fi
+      rm -rf /tmp/findit-release
+      mkdir -p /tmp/findit-release
+      unzip -q "$ZIP" -d /tmp/findit-release
+      if [ ! -f /tmp/findit-release/index.html ]; then
+        echo "ERROR: index.html is missing from the ZIP root."
+        find /tmp/findit-release -maxdepth 3 -type f | head -80
+        exit 1
+      fi
+  - name: Copy application files
+    run: |
+      set -euo pipefail
+      rsync -a \
+        --exclude='.github/workflows/' \
+        /tmp/findit-release/ ./
+  - name: Commit and push application
+    run: |
+      set -euo pipefail
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git add -A
+      if git diff --cached --quiet; then
+        echo "No application changes to commit."
+        exit 0
+      fi
+      git commit -m "Deploy FindIt Gambia December 2026 release"
+      git fetch origin main
+      git rebase origin/main
+      git push origin HEAD:main
