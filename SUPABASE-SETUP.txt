@@ -1,0 +1,29 @@
+SUPABASE SETUP — FINDIT GAMBIA
+
+Existing project: findit-gambia
+URL: https://oxlbtmmthdctmjqkjdom.supabase.co
+Frontend key: stored in js/config.js (publishable key only)
+
+MIGRATION STATUS — NOT VERIFIED; DO NOT RUN EITHER FILE NOW
+The two SQL migration files are included as reference material only. The live application migration history cannot be established from the package. A prior read-only audit did not find the usual supabase_migrations.schema_migrations table, so the application migration state remains unconfirmed. Do not infer that either migration is missing or safe to run. Before any database change, inspect the live schema and migration history, compare each SQL statement against the existing project, take and verify a backup, and obtain explicit approval. Never rerun a migration that has already been applied.
+
+Included SQL files:
+- supabase/migrations/202612110001_existing_schema_completion.sql
+- supabase/migrations/202612120001_security_and_schema_corrections.sql
+
+Edge Functions:
+1. admin-operations: checks the caller's UUID against existing public.admin_users using a service-side lookup; can suspend/reactivate Auth users and grant/revoke admin access.
+2. ad-event: validates approved campaign dates and active verified supplier, deduplicates campaign/event/IP/browser counts in a 10-minute window, then invokes a service-only SQL counter function.
+3. product-image-url: checks the product is active and its business verified/active before generating a short-lived signed URL from the private bucket.
+4. payment-webhook: deliberately returns 503 until a real payment provider is selected and cryptographic webhook verification is implemented.
+
+Required Edge Function secrets for admin-operations, ad-event and product-image-url:
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+
+Do not add service-role credentials to the frontend or repository. payment-webhook is disabled/fail-closed; no provider secret is required until a provider adapter is written and reviewed.
+
+Payment provider: not selected. Manual bank transfer/mobile money references can be submitted, but an administrator must independently reconcile them. A bank account, mobile-money provider, webhook signature algorithm, merchant account and provider credentials are external dependencies.
+
+Before live migration, verify exact table grants, existing policies and triggers in the target project. The handover was supplied as text and was not independently introspected against the live project during this build.
+

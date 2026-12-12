@@ -1,0 +1,24 @@
+FINDIT GAMBIA — CONSOLIDATED DEPLOYMENT GUIDE
+
+PART A — PRESERVE THE EXISTING PROJECTS
+Use the existing GitHub repository jawladou10-web/-findit-gambia, existing GitHub Pages site and existing Supabase project. Do not create replacements.
+
+PART B — GITHUB PAGES DEPLOYMENT
+1. Upload FindIt-Gambia-GitHub-Upload.zip to the root of the existing repository and commit it.
+2. Ensure .github/workflows/unpack-findit-master.yml exists on the Pages branch.
+3. If required, enable read/write workflow permissions in repository Settings > Actions > General.
+4. Open Actions, select “Unpack FindIt Gambia consolidated release”, and run it on the Pages branch.
+5. Confirm the workflow succeeds, the archive remains in the repository, and index.html is at repository root.
+6. Wait for Pages publication and verify the existing production URL.
+
+PART C — SUPABASE SAFETY
+No migration is to be run as part of this upload. The two SQL files are retained for reference only. The live migration history was not queried during packaging. Compare it to the SQL files and obtain backup/review/approval before any future database change. Never rerun completed migrations.
+
+PART D — EDGE FUNCTIONS / SECRETS
+The source files are included but not deployed by the GitHub Pages workflow. Do not redeploy functions or alter secrets unless a comparison with the live project identifies a specific need and that change is approved. Keep service-role credentials only in Supabase secrets.
+
+PART E — AUTH EMAIL CONFIGURATION
+Verify the existing Supabase Auth Site URL and allowed Redirect URLs include https://jawladodou10-web.github.io/-findit-gambia/ . SMTP is not configured by this package. Do not disable email confirmation. Do not change SMTP or Auth settings without reviewing current values first.
+
+PART F — VALIDATION
+Use docs/RELEASE-AND-TEST-CHECKLIST.md and tests/SMOKE-TESTS.md. Local static checks are not a substitute for live email, database, Edge Function, payment or browser end-to-end tests.

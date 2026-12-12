@@ -1,0 +1,9 @@
+{
+  "name": "findit-gambia-marketplace",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check js/app.js && node --check js/config.js"
+  }
+}

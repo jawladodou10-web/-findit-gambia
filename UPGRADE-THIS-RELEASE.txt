@@ -1,0 +1,19 @@
+FINDIT GAMBIA — CONSOLIDATED RELEASE NOTES
+
+Base: Professional Marketplace Update v2.
+Included auth correction: dedicated email-only resend-confirmation mode from Resend Confirmation Fix v1.
+
+Changes in this consolidated archive:
+- Retains the existing marketplace and 14 category photographs.
+- Retains existing Supabase project URL and browser publishable key.
+- Retains password recovery and account confirmation flows.
+- Resend confirmation now opens an email-only mode, hides password and account tabs, and returns to sign-in through Back to sign in.
+- Clears password and confirmation fields when switching authentication modes, while retaining the email address.
+- Corrects the GitHub Actions archive filename to this release's exact name.
+- Replaces conflicting setup guidance with a no-blind-migration policy.
+
+IMPORTANT: No Supabase database, Auth setting, SMTP setting, Edge Function, secret, repository, or live website was changed by creating this archive.
+
+The migration SQL files are retained as reference material only. Do not run them until live migration history and schema have been checked.
+
+Verification performed locally: ZIP integrity; static project checks; JavaScript syntax; HTML local asset references; CSS brace balance; workflow/archive-name consistency; and key auth-mode source checks. This is not a live end-to-end certification.
