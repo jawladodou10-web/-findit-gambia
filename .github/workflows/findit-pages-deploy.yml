@@ -1,0 +1,84 @@
+name: GitHub Workflow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and extract Pages release ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ZIP="FindIt-Gambia-Pages-Deployment-Release.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: $ZIP was not found in the repository root."
+            echo "Repository root contents:"
+            ls -la
+            exit 1
+          fi
+
+          rm -rf /tmp/findit-release
+          mkdir -p /tmp/findit-release
+          unzip -q "$ZIP" -d /tmp/findit-release
+
+          if [ ! -f /tmp/findit-release/index.html ]; then
+            echo "ERROR: index.html was not found at the ZIP root."
+            find /tmp/findit-release -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+
+      - name: Prepare website artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf _site
+          mkdir -p _site
+
+          rsync -a /tmp/findit-release/ _site/ \
+            --exclude='.github/' \
+            --exclude='supabase/' \
+            --exclude='tests/' \
+            --exclude='docs/' \
+            --exclude='*.zip' \
+            --exclude='.env.example' \
+            --exclude='package.json' \
+            --exclude='*.md' \
+            --exclude='*.txt'
+
+          if [ ! -f _site/index.html ]; then
+            echo "ERROR: website artifact does not contain index.html."
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
