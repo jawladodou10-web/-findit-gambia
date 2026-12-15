@@ -1,0 +1,72 @@
+name: Deploy FindIt Gambia Authentication and Navigation V3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify V3 ZIP package
+        run: |
+          ZIP_FILE="FindIt-Gambia-Authentication-and-Mobile-Navigation-Correction-v3.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: V3 package not found."
+            exit 1
+          fi
+
+          unzip -t "$ZIP_FILE"
+
+      - name: Extract V3 package
+        run: |
+          mkdir -p /tmp/findit-v3
+
+          unzip -o \
+            FindIt-Gambia-Authentication-and-Mobile-Navigation-Correction-v3.zip \
+            -d /tmp/findit-v3
+
+      - name: Verify required files
+        run: |
+          test -f /tmp/findit-v3/index.html
+          test -f /tmp/findit-v3/supabase-config.js
+          test -f /tmp/findit-v3/assets/findit-gambia-logo.jpg
+          test -f /tmp/findit-v3/supabase/migrations/202612160001_auth_profile_roles.sql
+
+          echo "V3 package verification successful."
+
+      - name: Update website files
+        run: |
+          rsync -a \
+            --exclude='.github/' \
+            --exclude='supabase/' \
+            /tmp/findit-v3/ ./
+
+      - name: Install authentication migration
+        run: |
+          mkdir -p supabase/migrations
+
+          cp \
+            /tmp/findit-v3/supabase/migrations/202612160001_auth_profile_roles.sql \
+            supabase/migrations/
+
+      - name: Commit deployment changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Deploy FindIt Gambia Auth Navigation V3"
+            git push
+          fi
