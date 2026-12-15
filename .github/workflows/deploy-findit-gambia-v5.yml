@@ -1,0 +1,62 @@
+name: Deploy FindIt Gambia V5
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify V5 ZIP package
+        run: |
+          ZIP="FindIt-Gambia-Authentication-Recovery-and-Password-Visibility-v5.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: V5 ZIP package not found in repository root."
+            exit 1
+          fi
+
+          unzip -t "$ZIP"
+
+      - name: Extract V5 package
+        run: |
+          mkdir -p /tmp/findit-v5
+          unzip -q \
+            "FindIt-Gambia-Authentication-Recovery-and-Password-Visibility-v5.zip" \
+            -d /tmp/findit-v5
+
+      - name: Verify required website files
+        run: |
+          test -f /tmp/findit-v5/index.html
+          test -f /tmp/findit-v5/supabase-config.js
+          test -d /tmp/findit-v5/assets
+
+          echo "V5 website files verified."
+
+      - name: Deploy website files
+        run: |
+          rsync -a \
+            --exclude='.github/' \
+            --exclude='supabase/' \
+            /tmp/findit-v5/ ./
+
+      - name: Commit and push V5
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No website changes detected."
+          else
+            git commit -m "Deploy FindIt Gambia V5 corrections"
+            git push
+          fi
