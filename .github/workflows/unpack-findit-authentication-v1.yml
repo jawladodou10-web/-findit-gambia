@@ -1,0 +1,83 @@
+name: Unpack FindIt Gambia Authentication Correction V1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify authentication package
+        run: |
+          ZIP_FILE="FindIt-Gambia-Authentication-Correction-v1.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: Authentication correction ZIP not found."
+            exit 1
+          fi
+
+          if ! unzip -t "$ZIP_FILE"; then
+            echo "ERROR: ZIP integrity check failed."
+            exit 1
+          fi
+
+      - name: Extract package
+        run: |
+          mkdir -p /tmp/findit-auth-v1
+
+          unzip -o \
+            FindIt-Gambia-Authentication-Correction-v1.zip \
+            -d /tmp/findit-auth-v1
+
+      - name: Verify required files
+        run: |
+          test -f /tmp/findit-auth-v1/index.html
+          test -f /tmp/findit-auth-v1/supabase-config.js
+          test -d /tmp/findit-auth-v1/assets
+          test -f /tmp/findit-auth-v1/supabase/migrations/202612160001_auth_profile_roles.sql
+
+          echo "All required package files verified."
+
+      - name: Update website files
+        run: |
+          rsync -a \
+            --exclude='.github/' \
+            --exclude='supabase/' \
+            /tmp/findit-auth-v1/ ./
+
+      - name: Install authentication migration
+        run: |
+          mkdir -p supabase/migrations
+
+          cp \
+            /tmp/findit-auth-v1/supabase/migrations/202612160001_auth_profile_roles.sql \
+            supabase/migrations/
+
+          cp \
+            /tmp/findit-auth-v1/README-AUTHENTICATION-SETUP.md \
+            ./
+
+          cp \
+            /tmp/findit-auth-v1/AUTHENTICATION-CHANGELOG.md \
+            ./
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Deploy FindIt Gambia Authentication Correction V1"
+            git push
+          fi
