@@ -25,8 +25,8 @@ The same site URL is used for email confirmation and password recovery. Email co
 - When signup immediately creates a session, the app also attempts to upsert the profile; the SQL trigger is the reliable role-persistence path when email confirmation is required.
 - Sign-in loads the saved role and routes buyers to Buyer Centre and suppliers to Supplier Centre.
 - A restored session updates the account header and role-aware account area.
-- Forgot Password sends a Supabase recovery email with the configured site URL as redirect.
-- The recovery callback reveals a new-password form; password updates use `auth.updateUser()`.
+- Forgot Password sends a Supabase recovery email with an explicit `?auth_flow=recovery` callback marker so the app can distinguish password recovery from ordinary sign-in.
+- The recovery callback is detected from the recovery marker or Supabase recovery event; the app keeps the new-password form visible even if Supabase emits a normal sign-in event during callback processing. Password updates use `auth.updateUser()`.
 - Sign-out clears the session and returns to the homepage.
 
 ## Verification checklist
@@ -34,7 +34,11 @@ Test with separate buyer and supplier email addresses:
 1. Sign up as buyer; confirm email if enabled; sign in; verify Buyer Centre opens.
 2. Sign out; sign up as supplier; confirm email if enabled; sign in; verify Supplier Centre opens.
 3. Refresh while signed in; verify the session and correct account navigation return.
-4. Request password recovery; use the email link on the same browser; set and confirm a new password; sign in with the new password.
+4. Request password recovery; use the latest email link; confirm it opens the account page with the new-password form (not the Buyer/Supplier Centre); set and confirm a new password; then sign in with the new password.
 5. Sign out and verify protected account links request sign-in.
 
 A successful GitHub Actions run does not prove email delivery. Test email confirmation and recovery with real inboxes. For reliable production email delivery, configure a reputable SMTP provider in Supabase and review sender-domain authentication (SPF/DKIM/DMARC).
+
+
+## V3 mobile navigation
+On screens 620px wide or narrower, the account actions are placed inside the hamburger menu at the top-right. On wider screens, the horizontal account links remain visible. Test both buyer and supplier sessions on a mobile browser after deployment.

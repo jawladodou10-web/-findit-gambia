@@ -1,23 +1,16 @@
-# Authentication correction changelog
+# FindIt Gambia Authentication and Mobile Navigation Correction V3
 
-- Added role-aware post-login routing: buyer → Buyer Centre; supplier → Supplier Centre.
-- Added session restoration and a signed-in header state.
-- Added sign-out handling that returns to the homepage.
-- Added Forgot Password email request using Supabase Auth.
-- Added password recovery callback handling and password confirmation/update form.
-- Added signup metadata for full name and buyer/supplier role.
-- Improved header placement: search remains central; account actions sit in the right-side header area and adapt to mobile widths.
-- Added SQL migration to persist buyer/supplier role in `profiles` during Auth signup.
+This package carries forward the V2 password-recovery handling and adds a responsive mobile account menu.
 
-## Validation performed
-- ZIP archive integrity check passed on the supplied source archive.
-- Inline JavaScript syntax check passed with Node.js `--check`.
-- Confirmed package root contains `index.html`, `supabase-config.js`, and `assets/`.
+## Changes
+- Retains buyer and supplier signup role metadata and role-aware sign-in routing.
+- Retains the Forgot Password email request and dedicated password-update form.
+- Retains recovery callback detection and prevents ordinary dashboard redirection while recovery is active.
+- Adds a three-line hamburger button in the mobile header.
+- Moves mobile account actions into a slide-out menu instead of displaying them permanently above the search bar.
+- Shows role-appropriate Buyer Centre or Supplier Centre links for signed-in accounts.
+- Keeps desktop account navigation visible and horizontal.
+- Adds menu close behavior, backdrop, and accessible expanded/hidden state attributes.
 
-## Not yet verified
-- Live Supabase email confirmation delivery.
-- Live password recovery email delivery and redirect.
-- Real buyer/supplier routing against the production Supabase project.
-- SMTP deliverability, custom sender-domain authentication, and full end-to-end browser testing.
-
-These require the migration, Supabase Auth URL configuration, and live account tests described in `README-AUTHENTICATION-SETUP.md`.
+## Verification limits
+Static JavaScript syntax and ZIP integrity can be checked locally. Live Supabase email delivery, recovery-link redirects, database permissions, and mobile behavior still require testing on the deployed site. This package does not execute SQL.
