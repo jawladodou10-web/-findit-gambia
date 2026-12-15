@@ -1,0 +1,69 @@
+name: Unpack FindIt Gambia Connected Stage 1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify ZIP package
+        run: |
+          ZIP_FILE="FindIt-Gambia-Corrected-Master-Package.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: Connected Stage 1 ZIP package not found."
+            exit 1
+          fi
+
+          if ! unzip -t "$ZIP_FILE"; then
+            echo "ERROR: ZIP integrity check failed."
+            exit 1
+          fi
+
+      - name: Extract connected package
+        run: |
+          mkdir -p /tmp/findit-connected-stage1
+
+          unzip -o FindIt-Gambia-Corrected-Master-Package.zip \
+            -d /tmp/findit-connected-stage1
+
+      - name: Verify website files
+        run: |
+          if [ ! -f "/tmp/findit-connected-stage1/index.html" ]; then
+            echo "ERROR: index.html not found at package root."
+            exit 1
+          fi
+
+          if [ ! -f "/tmp/findit-connected-stage1/supabase-config.js" ]; then
+            echo "ERROR: Supabase configuration file not found."
+            exit 1
+          fi
+
+      - name: Update website files
+        run: |
+          rsync -a \
+            --exclude='.github/' \
+            --exclude='supabase/' \
+            /tmp/findit-connected-stage1/ ./
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Deploy FindIt Gambia Connected Stage 1"
+            git push
+          fi
