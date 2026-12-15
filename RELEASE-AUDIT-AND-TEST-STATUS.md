@@ -37,3 +37,13 @@ This is a correction to the current Stage 1/V3 website, not a complete Made-in-C
 
 ## Honest status
 Local static checks passed. Live Supabase, email, database, storage, and end-to-end browser tests have NOT been performed here. A green GitHub Actions check alone does not prove those features work.
+
+
+## V5 additional code changes
+- Added accessible show/hide eye buttons to every password input.
+- Removed automatic role-dashboard navigation from Supabase SIGNED_IN auth callbacks to prevent recovery callbacks from being routed into a dashboard before PASSWORD_RECOVERY is processed. Explicit user sign-in and immediate signup still use the existing role-based navigation.
+- Retained PASSWORD_RECOVERY event handling and explicit reset form display.
+- No schema migration or SMTP change is included.
+
+## V5 live test status
+Static code and packaging checks do not prove the email link reaches the correct redirect URL. Supabase Redirect URL allow-list, Site URL, email template, SMTP delivery, and the full buyer/supplier recovery journey must be verified against the live project.

@@ -1,16 +1,12 @@
-# FindIt Gambia Authentication and Mobile Navigation Correction V3
+# FindIt Gambia Authentication Changelog — V5
 
-This package carries forward the V2 password-recovery handling and adds a responsive mobile account menu.
+## V5 corrections
+- Added accessible show/hide eye controls to every password input (registration, sign-in, new password, and confirmation).
+- Password visibility toggles preserve masked input by default and expose accessible labels and pressed state.
+- Auth callback handling no longer redirects to Buyer Centre or Supplier Centre merely because Supabase emits a SIGNED_IN event.
+- PASSWORD_RECOVERY events explicitly activate the reset form, even when the callback marker is not present in the URL.
+- Recovery callback markers in query/hash are recognized; reset mode suppresses dashboard routing.
+- The reset form continues to require matching passwords (minimum 10 characters), updates via Supabase Auth, signs out the local recovery session, and requests a fresh login.
 
-## Changes
-- Retains buyer and supplier signup role metadata and role-aware sign-in routing.
-- Retains the Forgot Password email request and dedicated password-update form.
-- Retains recovery callback detection and prevents ordinary dashboard redirection while recovery is active.
-- Adds a three-line hamburger button in the mobile header.
-- Moves mobile account actions into a slide-out menu instead of displaying them permanently above the search bar.
-- Shows role-appropriate Buyer Centre or Supplier Centre links for signed-in accounts.
-- Keeps desktop account navigation visible and horizontal.
-- Adds menu close behavior, backdrop, and accessible expanded/hidden state attributes.
-
-## Verification limits
-Static JavaScript syntax and ZIP integrity can be checked locally. Live Supabase email delivery, recovery-link redirects, database permissions, and mobile behavior still require testing on the deployed site. This package does not execute SQL.
+## Important
+Live email delivery, redirect allow-list configuration, and end-to-end recovery must still be tested in the user's Supabase project. This package does not change database schema or SMTP settings.
