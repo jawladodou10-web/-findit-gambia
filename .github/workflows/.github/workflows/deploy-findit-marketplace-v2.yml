@@ -1,0 +1,53 @@
+name: Deploy FindIt Gambia Marketplace V2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and extract V2 package
+        run: |
+          ZIP_FILE="FindIt-Gambia-Corrected-Source-and-Migration-v2.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: V2 ZIP package not found in repository root."
+            exit 1
+          fi
+
+          unzip -t "$ZIP_FILE"
+          mkdir -p /tmp/findit-v2
+          unzip -q "$ZIP_FILE" -d /tmp/findit-v2
+
+          if [ ! -f /tmp/findit-v2/v5/index.html ]; then
+            echo "ERROR: Website index.html not found."
+            exit 1
+          fi
+
+      - name: Update website files
+        run: |
+          rsync -a \
+            --exclude='.github/' \
+            /tmp/findit-v2/v5/ ./
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet; then
+            echo "No website changes detected."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          git commit -m "Deploy FindIt Gambia Marketplace V2"
+          git push
