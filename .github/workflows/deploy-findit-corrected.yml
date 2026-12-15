@@ -1,0 +1,38 @@
+name: Deploy FindIt Gambia - Corrected Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download corrected source package
+        run: |
+          test -f FindIt-Gambia-Corrected-Source-and-Migration.zip
+          unzip -q FindIt-Gambia-Corrected-Source-and-Migration.zip -d /tmp/findit-package
+          test -f /tmp/findit-package/v5/index.html
+
+      - name: Copy website files into repository
+        run: |
+          rsync -a \
+            --exclude='.github/' \
+            /tmp/findit-package/v5/ ./
+
+      - name: Commit updated website files
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "No website changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy corrected FindIt Gambia source"
+          git push
