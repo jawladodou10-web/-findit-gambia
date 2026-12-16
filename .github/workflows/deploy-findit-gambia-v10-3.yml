@@ -1,0 +1,63 @@
+name: Deploy FindIt Gambia V10.3 - Navigation Upgrade
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: findit-gambia-v10-3-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Extract and Deploy V10.3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify V10.3 package
+        run: |
+          ZIP_FILE="FindIt-Gambia-V10.3-Top-Right-Services-Menu.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: V10.3 ZIP package not found."
+            exit 1
+          fi
+
+          unzip -t "$ZIP_FILE"
+
+      - name: Extract V10.3 package
+        run: |
+          mkdir -p /tmp/findit-v10-3
+          unzip -q FindIt-Gambia-V10.3-Top-Right-Services-Menu.zip \
+            -d /tmp/findit-v10-3
+
+      - name: Verify website files
+        run: |
+          test -f /tmp/findit-v10-3/v5/index.html
+          test -f /tmp/findit-v10-3/v5/supabase-config.js
+
+      - name: Deploy website files
+        run: |
+          rsync -a --exclude='.github/' \
+            /tmp/findit-v10-3/v5/ ./
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A -- . \
+            ':!FindIt-Gambia-V10.3-Top-Right-Services-Menu.zip'
+
+          if git diff --cached --quiet; then
+            echo "No changes detected."
+          else
+            git commit -m "Deploy FindIt Gambia V10.3 navigation upgrade"
+            git push
+          fi
