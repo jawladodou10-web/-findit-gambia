@@ -192,8 +192,8 @@ function filterByCheck(){let checked=[...document.querySelectorAll('#filterCats 
 function detail(name){let p=allMarketplaceProducts().find(x=>x.n===name);if(!p)return;$('detailTitle').textContent=p.n;$('detailImage').innerHTML=p.photo?`<img src="${p.photo}" alt="${safe(p.n)}" style="width:100%;height:100%;object-fit:contain">`:p.i;$('detailDesc').textContent=p.d;$('detailSector').textContent=p.s;$('detailMoq').textContent=p.m;$('detailPrice').textContent=p.p;$('detailPriceSide').textContent=p.p;go('productDetail')}
 // V10.4 FIX: render the services menu immediately; it must not depend on Supabase being configured or responding.
 buildMobileAccountMenu();
-const menuToggleButton=$('menuToggle');
-if(menuToggleButton){menuToggleButton.addEventListener('click',function(){toggleAccountMenu()});}
+// The button already calls toggleAccountMenu() through its inline onclick.
+// Do not register a second click handler: two toggles cancel each other.
 const menuBackdropElement=$('menuBackdrop');
 if(menuBackdropElement){menuBackdropElement.addEventListener('click',closeAccountMenu);}
 window.addEventListener('keydown',e=>{if(e.key==='Escape')closeAccountMenu()});
