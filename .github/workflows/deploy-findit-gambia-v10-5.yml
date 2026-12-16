@@ -1,0 +1,69 @@
+name: Deploy FindIt Gambia V10.5
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    name: Deploy V10.5 Marketplace
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check V10.5 ZIP
+        run: |
+          ZIP_FILE="FindIt-Gambia-V10.5-Hamburger-Menu-Fix.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: $ZIP_FILE was not found in the repository root."
+            exit 1
+          fi
+
+      - name: Extract V10.5 package
+        run: |
+          mkdir -p /tmp/findit-v10-5
+          unzip -q "FindIt-Gambia-V10.5-Hamburger-Menu-Fix.zip" \
+            -d /tmp/findit-v10-5
+
+      - name: Verify website files
+        run: |
+          SOURCE="/tmp/findit-v10-5/v5"
+
+          test -f "$SOURCE/index.html" || {
+            echo "ERROR: v5/index.html is missing."
+            exit 1
+          }
+
+          test -f "$SOURCE/supabase-config.js" || {
+            echo "ERROR: v5/supabase-config.js is missing."
+            exit 1
+          }
+
+          echo "V10.5 website files verified."
+
+      - name: Deploy website files
+        run: |
+          rsync -a \
+            --exclude='.github/' \
+            --exclude='.git/' \
+            /tmp/findit-v10-5/v5/ ./
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          git reset -- "FindIt-Gambia-V10.5-Hamburger-Menu-Fix.zip"
+
+          if git diff --cached --quiet; then
+            echo "No website changes to commit."
+          else
+            git commit -m "Deploy FindIt Gambia V10.5 hamburger menu fix"
+            git push
+          fi
