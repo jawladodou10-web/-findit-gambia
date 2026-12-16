@@ -1,0 +1,71 @@
+name: Deploy FindIt Gambia V7
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FindIt-Gambia-V7-Complete-Marketplace-Foundation.zip'
+      - '.github/workflows/deploy-findit-gambia-v7.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: findit-gambia-v7-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and extract V7 package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ZIP_FILE="FindIt-Gambia-V7-Complete-Marketplace-Foundation.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "V7 ZIP package was not found in the repository root."
+            exit 1
+          fi
+
+          unzip -t "$ZIP_FILE"
+
+          mkdir -p /tmp/findit-v7
+          unzip -q "$ZIP_FILE" -d /tmp/findit-v7
+
+          if [ ! -d /tmp/findit-v7/v5 ]; then
+            echo "Expected v5 folder was not found inside the V7 ZIP."
+            exit 1
+          fi
+
+      - name: Deploy website files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            /tmp/findit-v7/v5/ ./
+
+      - name: Commit and push changes
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "Deploy FindIt Gambia V7 marketplace foundation"
+            git push
+          else
+            echo "No changes to commit."
+          fi
