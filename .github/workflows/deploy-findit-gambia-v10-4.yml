@@ -1,0 +1,62 @@
+name: Deploy FindIt Gambia V10.4 - Menu Fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: findit-gambia-v10-4-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy V10.4
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify ZIP package
+        run: |
+          ZIP_FILE="FindIt-Gambia-V10.4-Menu-and-Header-Fix.zip"
+
+          test -f "$ZIP_FILE" || {
+            echo "V10.4 ZIP package not found."
+            exit 1
+          }
+
+          unzip -t "$ZIP_FILE"
+
+      - name: Extract package
+        run: |
+          mkdir -p /tmp/findit-v10-4
+          unzip -q FindIt-Gambia-V10.4-Menu-and-Header-Fix.zip \
+            -d /tmp/findit-v10-4
+
+      - name: Verify website structure
+        run: |
+          test -f /tmp/findit-v10-4/v5/index.html
+          test -f /tmp/findit-v10-4/v5/supabase-config.js
+
+      - name: Deploy website files
+        run: |
+          rsync -a --exclude='.github/' \
+            /tmp/findit-v10-4/v5/ ./
+
+      - name: Commit deployment
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A -- . ':!FindIt-Gambia-V10.4-Menu-and-Header-Fix.zip'
+
+          if git diff --cached --quiet; then
+            echo "No changes detected."
+          else
+            git commit -m "Deploy FindIt Gambia V10.4 menu fix"
+            git push
+          fi
