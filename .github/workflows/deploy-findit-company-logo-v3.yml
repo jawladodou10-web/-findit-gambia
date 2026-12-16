@@ -1,0 +1,62 @@
+name: Deploy FindIt Gambia Company Logo Fix V3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and extract V3 package
+        run: |
+          ZIP_FILE="FindIt-Gambia-Company-Logo-File-Picker-Fix-v3.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: V3 ZIP package not found."
+            exit 1
+          fi
+
+          echo "Checking ZIP integrity..."
+          unzip -t "$ZIP_FILE"
+
+          mkdir -p /tmp/findit-v3
+          unzip -q "$ZIP_FILE" -d /tmp/findit-v3
+
+          if [ ! -f /tmp/findit-v3/v5/index.html ]; then
+            echo "ERROR: v5/index.html is missing."
+            exit 1
+          fi
+
+          if [ ! -f /tmp/findit-v3/v5/supabase-config.js ]; then
+            echo "ERROR: Supabase configuration file is missing."
+            exit 1
+          fi
+
+          echo "V3 package verified successfully."
+
+      - name: Deploy website files
+        run: |
+          rsync -a --delete \
+            --exclude='.github/' \
+            /tmp/findit-v3/v5/ ./
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet; then
+            echo "No website changes detected."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          git commit -m "Fix supplier company logo file picker"
+          git push
