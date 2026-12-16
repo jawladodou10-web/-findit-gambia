@@ -1,0 +1,70 @@
+name: Deploy FindIt Gambia V5
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and extract V5 package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ZIP_FILE="FindIt-Gambia-V5-Upload-Ready.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: V5 ZIP package not found in repository root."
+            exit 1
+          fi
+
+          echo "Checking ZIP integrity..."
+          unzip -t "$ZIP_FILE"
+
+          mkdir -p /tmp/findit-v5
+          unzip -q "$ZIP_FILE" -d /tmp/findit-v5
+
+          if [ ! -f /tmp/findit-v5/v5/index.html ]; then
+            echo "ERROR: v5/index.html is missing."
+            exit 1
+          fi
+
+          echo "V5 package verified successfully."
+
+      - name: Deploy website files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            /tmp/findit-v5/v5/ ./
+
+          git rev-parse --is-inside-work-tree
+
+      - name: Commit and push website changes
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No website changes detected."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "Deploy FindIt Gambia V5 logo upload fix"
+          git push
