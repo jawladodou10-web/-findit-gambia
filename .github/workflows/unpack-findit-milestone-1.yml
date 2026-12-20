@@ -1,0 +1,58 @@
+
+name: Unpack FindIt Gambia B2B Platform Milestone 1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate and extract marketplace ZIP
+        run: |
+          ZIP_FILE="FindIt-Gambia-B2B-Platform-Milestone-1.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: $ZIP_FILE was not found in the repository root."
+            exit 1
+          fi
+
+          mkdir -p /tmp/findit-extract
+          unzip -q "$ZIP_FILE" -d /tmp/findit-extract
+
+          SOURCE_DIR="/tmp/findit-extract/FindIt-Gambia-B2B-Platform"
+
+          if [ ! -d "$SOURCE_DIR" ]; then
+            echo "ERROR: Expected marketplace folder was not found."
+            exit 1
+          fi
+
+          echo "ZIP extracted successfully."
+
+      - name: Copy marketplace files into repository
+        run: |
+          SOURCE_DIR="/tmp/findit-extract/FindIt-Gambia-B2B-Platform"
+
+          rsync -av \
+            --exclude='.github/' \
+            "$SOURCE_DIR/" ./
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "Extract FindIt Gambia B2B Platform Milestone 1"
+            git push
+          else
+            echo "No changes detected. Nothing to commit."
+          fi
